@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import Icon from "@/components/Icon";
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<any>(null);
@@ -40,12 +41,12 @@ export default function AdminDashboardPage() {
       <div className="mx-auto max-w-md px-4 py-16 text-center space-y-4">
         <div className="rounded-2xl bg-surface-container-lowest p-8 shadow-[0_8px_0_#fe7488] space-y-4 border border-secondary-container">
           <div className="w-12 h-12 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center mx-auto">
-            <span className="material-symbols-outlined text-[24px]">lock</span>
+            <Icon name="lock" size={24} />
           </div>
-          <p className="font-headline-md text-headline-md text-secondary">{error}</p>
+          <p className="text-base sm:text-lg font-bold text-secondary">{error}</p>
           <Link
             href="/login"
-            className="inline-block rounded-full bg-primary text-on-primary px-6 py-2.5 font-headline-md text-headline-md shadow-[0_3px_0_#004965] hover:bg-on-primary-container"
+            className="inline-block rounded-full bg-primary text-on-primary px-6 py-2.5 text-sm sm:text-base font-bold shadow-[0_3px_0_#004965] hover:bg-on-primary-container"
           >
             Sign in as Admin
           </Link>
@@ -67,7 +68,7 @@ export default function AdminDashboardPage() {
               Academic Demonstration
             </span>
           </div>
-          <h1 className="font-headline-xl text-headline-xl text-on-surface mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface mt-1">
             Store Performance &amp; Operations
           </h1>
         </div>
@@ -77,14 +78,14 @@ export default function AdminDashboardPage() {
             href="/admin/products"
             className="rounded-full bg-surface-container-lowest border border-surface-container-high px-4 py-2 font-label-md text-label-md text-on-surface hover:bg-surface-container shadow-[0_2px_0_#bdc8d1] flex items-center gap-1.5"
           >
-            <span className="material-symbols-outlined text-[18px]">inventory_2</span>
+            <Icon name="inventory_2" size={18} />
             <span>Manage Products</span>
           </Link>
           <Link
             href="/admin/orders"
             className="rounded-full bg-primary text-on-primary px-4 py-2 font-label-md text-label-md shadow-[0_3px_0_#004965] hover:bg-on-primary-container flex items-center gap-1.5"
           >
-            <span className="material-symbols-outlined text-[18px]">receipt_long</span>
+            <Icon name="receipt_long" size={18} />
             <span>Manage Orders</span>
           </Link>
         </div>
@@ -97,9 +98,9 @@ export default function AdminDashboardPage() {
             <span className="font-label-sm text-label-sm font-bold uppercase tracking-wider text-on-surface-variant">
               Total Revenue
             </span>
-            <span className="material-symbols-outlined text-[24px]">payments</span>
+            <Icon name="payments" size={24} />
           </div>
-          <p className="font-headline-xl text-headline-xl text-primary font-bold">
+          <p className="text-2xl sm:text-3xl text-primary font-extrabold">
             ₹{stats?.total_revenue?.toFixed(2)}
           </p>
           <p className="font-label-sm text-[11px] text-on-surface-variant">
@@ -112,9 +113,9 @@ export default function AdminDashboardPage() {
             <span className="font-label-sm text-label-sm font-bold uppercase tracking-wider text-on-surface-variant">
               Total Orders
             </span>
-            <span className="material-symbols-outlined text-[24px]">shopping_bag</span>
+            <Icon name="shopping_bag" size={24} />
           </div>
-          <p className="font-headline-xl text-headline-xl text-on-surface font-bold">
+          <p className="text-2xl sm:text-3xl text-on-surface font-extrabold">
             {stats?.total_orders}
           </p>
           <p className="font-label-sm text-[11px] text-on-surface-variant">
@@ -127,9 +128,9 @@ export default function AdminDashboardPage() {
             <span className="font-label-sm text-label-sm font-bold uppercase tracking-wider text-on-surface-variant">
               Low Stock Alerts
             </span>
-            <span className="material-symbols-outlined text-[24px]">warning</span>
+            <Icon name="warning" size={24} />
           </div>
-          <p className="font-headline-xl text-headline-xl text-on-surface font-bold">
+          <p className="text-2xl sm:text-3xl text-on-surface font-extrabold">
             {stats?.low_stock_count}
           </p>
           <p className="font-label-sm text-[11px] text-tertiary font-bold">
@@ -142,9 +143,9 @@ export default function AdminDashboardPage() {
             <span className="font-label-sm text-label-sm font-bold uppercase tracking-wider text-on-surface-variant">
               Registered Parents
             </span>
-            <span className="material-symbols-outlined text-[24px]">group</span>
+            <Icon name="group" size={24} />
           </div>
-          <p className="font-headline-xl text-headline-xl text-on-surface font-bold">
+          <p className="text-2xl sm:text-3xl text-on-surface font-extrabold">
             {stats?.total_customers}
           </p>
           <p className="font-label-sm text-[11px] text-on-surface-variant">
@@ -156,8 +157,8 @@ export default function AdminDashboardPage() {
       {/* Low Stock Items Alert Box */}
       {stats?.low_stock_items?.length > 0 && (
         <div className="rounded-2xl bg-tertiary-fixed p-6 space-y-3 shadow-[0_6px_0_#f9bd22] border border-tertiary">
-          <h2 className="font-headline-md text-headline-md text-on-tertiary-fixed flex items-center gap-2">
-            <span className="material-symbols-outlined text-[20px]">warning</span>
+          <h2 className="text-base sm:text-lg font-bold text-on-tertiary-fixed flex items-center gap-2">
+            <Icon name="warning" size={20} />
             <span>Inventory Replenishment Alert</span>
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">

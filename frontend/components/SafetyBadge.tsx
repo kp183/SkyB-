@@ -1,3 +1,5 @@
+import Icon from "@/components/Icon";
+
 interface SafetyBadgeProps {
   score?: "Good" | "Medium" | "Low" | null;
   summary?: string | null;
@@ -42,9 +44,9 @@ export default function SafetyBadge({
   if (compact) {
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-label-sm text-label-sm font-bold ${style.badgeBg}`}
+        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-label-sm text-label-sm font-bold ${style.badgeBg}`}
       >
-        <span className="material-symbols-outlined text-[14px]">{style.icon}</span>
+        <Icon name={style.icon} size={14} />
         {style.label}
       </span>
     );
@@ -52,14 +54,14 @@ export default function SafetyBadge({
 
   return (
     <div className={`rounded-xl border p-4 ${style.cardBg}`}>
-      <div className="flex items-center gap-2 mb-1.5">
+      <div className="flex flex-wrap items-center gap-2 mb-1.5">
         <span
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-label-sm text-label-sm font-bold ${style.badgeBg}`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-label-sm text-label-sm font-bold ${style.badgeBg}`}
         >
-          <span className="material-symbols-outlined text-[16px]">{style.icon}</span>
+          <Icon name={style.icon} size={14} />
           {score || "Standard"} Safety
         </span>
-        <span className="font-headline-md text-headline-md font-bold">{style.label}</span>
+        <span className="text-sm sm:text-base font-bold">{style.label}</span>
       </div>
       {summary && (
         <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">

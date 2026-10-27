@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { api } from "@/lib/api";
+import Icon from "@/components/Icon";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
@@ -103,13 +104,13 @@ export default function AdminProductsPage() {
         href="/admin/dashboard"
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_2px_0_#bdc8d1] transition-all"
       >
-        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        <Icon name="arrow_back" size={18} />
         <span>Back to Admin Dashboard</span>
       </Link>
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline-xl text-headline-xl text-on-surface">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface">
             Catalog &amp; Bargain Floor Boundaries
           </h1>
           <p className="font-body-sm text-body-sm text-on-surface-variant">
@@ -119,9 +120,9 @@ export default function AdminProductsPage() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2.5 font-headline-md text-headline-md shadow-[0_3px_0_#004965] hover:bg-on-primary-container transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2.5 text-sm sm:text-base font-bold shadow-[0_3px_0_#004965] hover:bg-on-primary-container transition-all cursor-pointer whitespace-nowrap"
         >
-          <span className="material-symbols-outlined text-[18px]">add</span>
+          <Icon name="add" size={18} />
           <span>Add Product</span>
         </button>
       </div>
@@ -184,7 +185,7 @@ export default function AdminProductsPage() {
                       className="p-2 text-secondary hover:bg-secondary-fixed/50 rounded-full transition-colors cursor-pointer"
                       title="Delete product"
                     >
-                      <span className="material-symbols-outlined text-[20px]">delete</span>
+                      <Icon name="delete" size={20} />
                     </button>
                   </td>
                 </tr>
@@ -198,12 +199,12 @@ export default function AdminProductsPage() {
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl bg-surface-container-lowest p-6 shadow-[0_12px_32px_rgba(0,102,138,0.2)] border-2 border-primary-container space-y-4">
-            <h2 className="font-headline-xl text-headline-xl text-on-surface">
+            <h2 className="text-xl sm:text-2xl font-bold text-on-surface">
               Add New Play Product
             </h2>
             {formError && (
               <div className="rounded-xl bg-error-container p-2.5 text-on-error-container text-body-sm shadow-[0_2px_0_#ffdad6] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">error</span>
+                <Icon name="error" size={18} className="shrink-0" />
                 <span>{formError}</span>
               </div>
             )}

@@ -29,7 +29,7 @@ def admin_token():
             admin = User(
                 name="Test Admin",
                 email=admin_email,
-                password_hash=hash_password("Admin@123"),
+                password_hash=hash_password("AdminPass@123"),
                 role="admin",
             )
             db.add(admin)
@@ -37,7 +37,9 @@ def admin_token():
     finally:
         db.close()
 
-    res = client.post("/auth/login", json={"email": "admin@skyb.com", "password": "Admin@123"})
+    res = client.post("/auth/login", json={"email": "admin@skyb.com", "password": "AdminPass@123"})
+    if res.status_code != 200:
+        res = client.post("/auth/login", json={"email": "admin@skyb.com", "password": "Admin@123"})
     assert res.status_code == 200, f"Login failed: {res.text}"
     token = res.json()["data"]["token"]
     return token

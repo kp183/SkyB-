@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import Icon from "@/components/Icon";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -48,9 +49,9 @@ export default function RegisterPage() {
       <div className="rounded-2xl bg-surface-container-lowest p-8 shadow-[0_8px_0_#ffdadc] space-y-6 border border-surface-container-high">
         <div className="text-center space-y-2">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-secondary-container text-on-secondary shadow-[0_3px_0_#730425]">
-            <span className="material-symbols-outlined text-[28px]">person_add</span>
+            <Icon name="person_add" size={28} />
           </div>
-          <h1 className="font-headline-xl text-headline-xl text-on-surface">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface">
             Create an Account
           </h1>
           <p className="font-body-sm text-body-sm text-on-surface-variant">
@@ -60,7 +61,7 @@ export default function RegisterPage() {
 
         {error && (
           <div className="rounded-xl bg-error-container p-3 text-on-error-container font-body-sm text-body-sm text-center shadow-[0_2px_0_#ffdad6] flex items-center justify-center gap-2">
-            <span className="material-symbols-outlined text-[18px]">error</span>
+            <Icon name="error" size={18} className="shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -86,9 +87,9 @@ export default function RegisterPage() {
                     : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
                 }`}
               />
-              <span className="material-symbols-outlined absolute left-3.5 top-3 text-[20px] text-on-surface-variant pointer-events-none">
-                person
-              </span>
+              <div className="absolute left-3.5 top-3.5 text-on-surface-variant pointer-events-none">
+                <Icon name="person" size={20} />
+              </div>
             </div>
             {fieldErrors.name && (
               <p className="mt-1 font-label-sm text-[11px] font-bold text-secondary">
@@ -117,9 +118,9 @@ export default function RegisterPage() {
                     : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
                 }`}
               />
-              <span className="material-symbols-outlined absolute left-3.5 top-3 text-[20px] text-on-surface-variant pointer-events-none">
-                mail
-              </span>
+              <div className="absolute left-3.5 top-3.5 text-on-surface-variant pointer-events-none">
+                <Icon name="mail" size={20} />
+              </div>
             </div>
             {fieldErrors.email && (
               <p className="mt-1 font-label-sm text-[11px] font-bold text-secondary">
@@ -148,9 +149,9 @@ export default function RegisterPage() {
                     : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
                 }`}
               />
-              <span className="material-symbols-outlined absolute left-3.5 top-3 text-[20px] text-on-surface-variant pointer-events-none">
-                key
-              </span>
+              <div className="absolute left-3.5 top-3.5 text-on-surface-variant pointer-events-none">
+                <Icon name="key" size={20} />
+              </div>
             </div>
             {fieldErrors.password && (
               <p className="mt-1 font-label-sm text-[11px] font-bold text-secondary">
@@ -162,10 +163,10 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary py-3.5 font-headline-md text-headline-md shadow-[0_4px_0_#730425] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#730425] transition-all cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary py-3.5 text-sm sm:text-base font-bold shadow-[0_4px_0_#730425] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#730425] transition-all cursor-pointer whitespace-nowrap"
           >
             <span>{loading ? "Creating Explorer Account..." : "Create Account"}</span>
-            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <Icon name="arrow_forward" size={18} />
           </button>
         </form>
 

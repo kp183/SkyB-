@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Icon from "@/components/Icon";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions | skyB",
@@ -16,17 +17,17 @@ export default function TermsPage() {
         href="/"
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_2px_0_#bdc8d1] transition-all"
       >
-        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        <Icon name="arrow_back" size={18} />
         <span>Back to Store</span>
       </Link>
 
       <div className="rounded-2xl bg-surface-container-lowest p-6 sm:p-10 shadow-[0_8px_0_#ffdadc] space-y-8 border border-surface-container-high">
         <div className="border-b border-surface-container-high pb-6 flex items-start gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary-container text-on-secondary shadow-[0_2px_0_#730425] shrink-0">
-            <span className="material-symbols-outlined text-[24px]">description</span>
+            <Icon name="description" size={24} />
           </div>
           <div>
-            <h1 className="font-headline-xl text-headline-xl text-on-surface">Terms &amp; Conditions</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface">Terms &amp; Conditions</h1>
             <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
               Effective Date: September 2026 · skyB Academic Demonstration
             </p>

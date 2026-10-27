@@ -145,12 +145,12 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-16 text-center bg-surface-container-lowest rounded-2xl shadow-[0_8px_0_#bdc8d1]">
-        <p className="font-headline-md text-headline-md text-on-surface">Product not found.</p>
+        <p className="text-xl sm:text-2xl font-bold text-on-surface">Product not found.</p>
         <Link
           href="/"
-          className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-on-primary font-headline-md text-headline-md shadow-[0_3px_0_#004965]"
+          className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm sm:text-base font-bold shadow-[0_3px_0_#004965]"
         >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          <Icon name="arrow_back" size={18} />
           <span>Back to Catalog</span>
         </Link>
       </div>
@@ -170,7 +170,7 @@ export default function ProductDetailPage() {
         href="/"
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_2px_0_#bdc8d1] transition-all"
       >
-        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        <Icon name="arrow_back" size={18} />
         <span>Back to Play Catalog</span>
       </Link>
 
@@ -193,9 +193,7 @@ export default function ProductDetailPage() {
             }`}
             title="Save to Wishlist"
           >
-            <span className="material-symbols-outlined text-[20px]">
-              {isWishlisted ? "favorite" : "favorite_border"}
-            </span>
+            <Icon name={isWishlisted ? "favorite" : "favorite_border"} size={20} />
           </button>
         </div>
 
@@ -216,11 +214,11 @@ export default function ProductDetailPage() {
               </span>
             </div>
 
-            <h1 className="font-headline-xl text-headline-xl text-on-surface leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface leading-tight">
               {product.name}
             </h1>
             <div className="mt-3 flex items-baseline gap-3">
-              <span className="font-display-lg text-headline-xl text-primary font-bold">
+              <span className="text-2xl sm:text-3xl text-primary font-extrabold">
                 ₹{product.price.toFixed(2)}
               </span>
               <span className="font-body-md text-body-md text-on-surface-variant line-through">
@@ -253,18 +251,18 @@ export default function ProductDetailPage() {
           <div className="pt-2 flex flex-col sm:flex-row gap-3">
             <button
               onClick={handleBargainClick}
-              className="flex-1 flex items-center justify-center gap-2 rounded-full btn-bargain-action py-3.5 px-4 font-headline-md text-headline-md font-bold cursor-pointer transition-all"
+              className="flex-1 flex items-center justify-center gap-2 rounded-full btn-bargain-action py-3 px-4 text-sm sm:text-base font-bold whitespace-nowrap cursor-pointer transition-all"
             >
-              <Icon name="smart_toy" className="w-5 h-5" />
+              <Icon name="smart_toy" size={20} />
               <span>Bargain with Bot</span>
             </button>
 
             <button
               onClick={handleAddToCart}
               disabled={isAdding}
-              className="flex-1 flex items-center justify-center gap-2 rounded-full btn-add-action py-3.5 px-4 font-headline-md text-headline-md font-bold cursor-pointer transition-all disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 rounded-full btn-add-action py-3 px-4 text-sm sm:text-base font-bold whitespace-nowrap cursor-pointer transition-all disabled:opacity-50"
             >
-              <Icon name="shopping_cart" className="w-5 h-5" />
+              <Icon name="shopping_cart" size={20} />
               <span>{isAdding ? "Adding..." : "Add to Cart"}</span>
             </button>
           </div>
@@ -285,11 +283,11 @@ export default function ProductDetailPage() {
       {/* Real Reviews Section */}
       <div className="border-t border-surface-container-high pt-8 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-headline-lg text-headline-lg text-on-surface">
+          <h2 className="text-xl sm:text-2xl font-bold text-on-surface">
             Customer Reviews ({reviews.length})
           </h2>
           {averageRating && (
-            <div className="flex items-center gap-1 text-tertiary font-bold font-headline-md text-headline-md">
+            <div className="flex items-center gap-1 text-tertiary font-bold text-base sm:text-lg">
               <span>⭐</span>
               <span>{averageRating} / 5</span>
             </div>
@@ -312,9 +310,7 @@ export default function ProductDetailPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 pt-2 border-t border-surface-container-high">
-                  <span className="material-symbols-outlined text-primary text-[18px]">
-                    check_circle
-                  </span>
+                  <Icon name="check_circle" size={18} className="text-primary" />
                   <span className="font-label-sm text-label-sm text-on-surface-variant font-bold">
                     Customer Review
                   </span>
