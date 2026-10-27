@@ -12,7 +12,7 @@ export default function NewbornChecklistPage() {
         eyebrow="Parenting Made Calm"
         eyebrowIcon="checklist"
         title="New Born Checklist & Bundles"
-        subtitle="Zero panic shopping. Every medical and comfort requirement organized by seasoned Indian pediatricians."
+        subtitle="Zero panic shopping. Essential baby comfort and care items organized by developmental stage."
         actionText="Back to Home"
         actionHref="/"
       />

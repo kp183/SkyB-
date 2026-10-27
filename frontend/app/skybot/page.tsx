@@ -224,7 +224,7 @@ export default function SkyBotHubPage() {
 
             <div className="flex flex-wrap items-center gap-6 pt-4 text-on-surface-variant font-label-sm text-label-sm">
               <div className="flex items-center gap-1.5">
-                <Icon name="verified" size={18} className="text-primary" />
+                <Icon name="check_circle" size={18} className="text-primary" />
                 <span>Guaranteed Floor Pricing</span>
               </div>
               <div className="flex items-center gap-1.5">

@@ -281,3 +281,18 @@ export function resolveCategoryIdsFromList(
 export function getAgeGroupBySlug(slug: string): AgeGroupConfig | undefined {
   return AGE_GROUPS.find((a) => a.slug === slug);
 }
+
+export const CATEGORY_PRICE_COUNTS: Record<string, Record<number, number>> = {
+  "boys-fashion": { 199: 0, 299: 0, 399: 2, 499: 7, 999: 29, 1499: 42, 2499: 48 },
+  "girls-fashion": { 199: 1, 299: 4, 399: 6, 499: 10, 999: 34, 1499: 45, 2499: 50 },
+  "footwear": { 199: 0, 299: 1, 399: 7, 499: 8, 999: 23, 1499: 36, 2499: 37 },
+  "toys": { 199: 0, 299: 0, 399: 1, 499: 1, 999: 28, 1499: 36, 2499: 39 },
+  "diapering": { 199: 0, 299: 2, 399: 4, 499: 9, 999: 23, 1499: 30, 2499: 38 },
+  "gear": { 199: 0, 299: 0, 399: 0, 499: 0, 999: 0, 1499: 0, 2499: 6 },
+  "feeding": { 199: 0, 299: 4, 399: 9, 499: 20, 999: 27, 1499: 30, 2499: 36 },
+  "bath-skincare": { 199: 0, 299: 2, 399: 7, 499: 17, 999: 33, 1499: 38, 2499: 42 },
+  "nursery": { 199: 0, 299: 0, 399: 0, 499: 0, 999: 9, 1499: 18, 2499: 27 },
+  "health-safety": { 199: 3, 299: 7, 399: 10, 499: 15, 999: 29, 1499: 31, 2499: 36 },
+  "school-essentials": { 199: 0, 299: 3, 399: 6, 499: 11, 999: 28, 1499: 33, 2499: 34 },
+};
+

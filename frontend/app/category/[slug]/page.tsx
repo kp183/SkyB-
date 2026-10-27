@@ -222,7 +222,7 @@ function CategoryContent({ slug }: { slug: string }) {
             </div>
             <p className="font-body-md text-body-md text-on-surface-variant">
               {slug === "all"
-                ? "Browse our complete catalog of certified developmental toys, clothing, and baby gear."
+                ? "Browse our complete catalog of developmental toys, clothing, and baby gear."
                 : `Thoughtfully curated ${category?.name.toLowerCase() || "products"} with safety info and milestone suitability.`}
             </p>
           </div>

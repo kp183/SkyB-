@@ -13,6 +13,7 @@ import {
   PRICE_BANDS,
   COLLECTIONS,
   CategoryConfig,
+  CATEGORY_PRICE_COUNTS,
 } from "@/config/navigation";
 import { api, getToken, getCurrentStoredUser, removeToken } from "@/lib/api";
 
@@ -272,7 +273,7 @@ export default function Navbar() {
                   openSkyBot();
                 }}
                 aria-label="Open Bargain Bot"
-                className="w-8 h-8 rounded-full bg-[#e1a800] text-white flex items-center justify-center shadow-[0_3px_0_#795900] active:translate-y-0.5 transition-all cursor-pointer select-none"
+                className="w-8 h-8 rounded-full bg-[#e1a800] text-white flex items-center justify-center shadow-[0_5px_0_#795900] active:translate-y-0.5 transition-all cursor-pointer select-none"
                 id="mobile-bargain-bot-btn"
               >
                 <Icon name="smart_toy" className="w-4 h-4 text-white" />
@@ -482,6 +483,7 @@ export default function Navbar() {
 
               {/* Cart Button: #00668a, WHITE text, shadow 0 4px 0 #004965 */}
               <Link
+                id="desktop-cart-pill"
                 href="/cart"
                 onClick={(e) => handleAuthAction(e, "/cart")}
                 aria-label="Shopping Cart"
@@ -536,6 +538,7 @@ export default function Navbar() {
                 </div>
               ) : (
                 <Link
+                  id="desktop-signin-btn"
                   href={`/login?next=${encodeURIComponent(pathname || "/")}`}
                   className="px-4 py-1.5 rounded-full bg-[#00668a] text-white font-label-md text-[13px] font-bold shadow-[0_4px_0_#004965] hover:brightness-105 active:translate-y-0.5 transition-all"
                 >
@@ -700,10 +703,11 @@ export default function Navbar() {
                     </h4>
                     <div className="flex flex-wrap gap-1.5">
                       {PRICE_BANDS.filter((pb) => {
-                        const targetCat = activeCategory ? activeCategory.slug : "all";
-                        const count = priceBandCounts[`${targetCat}_${pb.maxPrice}`];
-                        // If count is resolved to 0, hide chip. Otherwise show it.
-                        return count === undefined || count > 0;
+                        if (activeCategory) {
+                          const count = CATEGORY_PRICE_COUNTS[activeCategory.slug]?.[pb.maxPrice];
+                          return count !== undefined ? count > 0 : true;
+                        }
+                        return true;
                       }).map((pb) => {
                         const targetCat = activeCategory ? activeCategory.slug : "all";
                         return (
@@ -725,25 +729,41 @@ export default function Navbar() {
                       Curated Collections
                     </h4>
                     <div className="space-y-1.5">
-                      {COLLECTIONS.map((col) => (
-                        <Link
-                          key={col.slug}
-                          href={col.href}
-                          className="flex items-center gap-2 p-2 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors shadow-[0_2px_0_#dee8ff]"
-                        >
-                          <div className="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
-                            <Icon name={col.icon} className="w-3.5 h-3.5" />
-                          </div>
-                          <div>
-                            <div className="font-label-sm text-[12px] font-bold text-on-surface">
-                              {col.label}
+                      {COLLECTIONS.filter((col) => {
+                        if (col.slug === "combos" && activeCategory) {
+                          return activeCategory.subcategories.includes("Combo Packs");
+                        }
+                        return true;
+                      }).map((col) => {
+                        const href = activeCategory
+                          ? col.slug === "combos"
+                            ? `/category/${activeCategory.slug}?subcategory=Combo+Packs`
+                            : col.slug === "bestsellers"
+                            ? `/category/${activeCategory.slug}?sort=popular`
+                            : col.slug === "new-arrivals"
+                            ? `/category/${activeCategory.slug}?sort=newest`
+                            : `/category/${activeCategory.slug}`
+                          : col.href;
+                        return (
+                          <Link
+                            key={col.slug}
+                            href={href}
+                            className="flex items-center gap-2 p-2 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors shadow-[0_2px_0_#dee8ff]"
+                          >
+                            <div className="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+                              <Icon name={col.icon} className="w-3.5 h-3.5" />
                             </div>
-                            <div className="font-body-sm text-[10px] text-outline">
-                              {col.description}
+                            <div>
+                              <div className="font-label-sm text-[12px] font-bold text-on-surface">
+                                {col.label}
+                              </div>
+                              <div className="font-body-sm text-[10px] text-outline">
+                                {col.description}
+                              </div>
                             </div>
-                          </div>
-                        </Link>
-                      ))}
+                          </Link>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>

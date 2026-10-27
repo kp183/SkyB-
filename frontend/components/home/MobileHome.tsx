@@ -46,7 +46,7 @@ export const MobileHero: React.FC = () => {
               Super Dry Bamboo Diapers &amp; Wipes
             </h2>
 <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-              Zero rash guarantee • 100% biodegradable.
+              Gentle materials • Biodegradable.
             </p>
 </div>
 <div className="relative z-10 flex items-center justify-between mt-4">
@@ -211,7 +211,7 @@ export const MobileDeals: React.FC = () => {
 <div className="relative w-full h-36 rounded-xl bg-surface-container overflow-hidden mb-2">
 <img className="w-full h-full object-cover" data-alt="Set of 3 pastel organic cotton baby rompers with nickel-free snaps, cute zoo animal doodle print, laid flat with a wooden teething ring on a clean light nursery background." src="/stitch-v2/img_5689748072.png"/>
 <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-secondary-fixed text-secondary font-label-sm text-[10px] font-bold shadow-sm">
-            100% Cotton
+            Pure Cotton
           </span>
 <button aria-label="Add to wishlist" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-container-lowest/90 text-secondary flex items-center justify-center shadow-sm active:scale-90 transition-transform">
 <Icon name="favorite_border" size={16} />
@@ -247,7 +247,7 @@ export const MobileDeals: React.FC = () => {
 <div className="relative w-full h-36 rounded-xl bg-surface-container overflow-hidden mb-2">
 <img className="w-full h-full object-cover" data-alt="Chunky natural wooden animal puzzle with rounded chunky pegs for toddler motor skills development, displayed with gentle shadows on a sky-blue playmat." src="/stitch-v2/img_cc583f8a98.png"/>
 <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary font-label-sm text-[10px] font-bold shadow-sm">
-            BIS Certified
+            BIS Compliant
           </span>
 <button aria-label="Add to wishlist" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-container-lowest/90 text-secondary flex items-center justify-center shadow-sm active:scale-90 transition-transform">
 <Icon name="favorite_border" size={16} />
@@ -545,7 +545,7 @@ export const MobileBestsellers: React.FC = () => {
 <div className="flex items-center justify-between px-space-md mb-2.5">
 <div>
 <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">skyB Bestsellers</h3>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Loved by 45,000+ happy parents</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Trusted by parent community</p>
 </div>
 <a className="font-label-md text-label-md text-primary font-bold" data-path="bestsellers" href="#">See all</a>
 </div>
@@ -560,7 +560,7 @@ export const MobileBestsellers: React.FC = () => {
 </div>
 <div>
 <h4 className="font-label-md text-label-md text-on-surface font-semibold line-clamp-1">Two-Way Zip Sleepsuit</h4>
-<p className="font-body-sm text-[12px] text-on-surface-variant">100% GOTS Cotton</p>
+<p className="font-body-sm text-[12px] text-on-surface-variant">GOTS Organic Cotton</p>
 <div className="flex items-baseline gap-2 mt-1">
 <span className="font-headline-sm text-headline-sm font-bold text-primary">₹599</span>
 <span className="font-body-sm text-body-sm line-through text-outline">₹899</span>
@@ -626,7 +626,7 @@ export const MobileUnder499: React.FC = () => {
           </div>
 <div>
 <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">Under ₹499 Corner</h3>
-<p className="font-body-sm text-[12px] text-on-surface-variant">Pocket-friendly daily essentials</p>
+<p className="font-body-sm text-[12px] text-on-surface-variant">Pocket-friendly essentials</p>
 </div>
 </div>
 <a className="font-label-sm text-label-sm text-primary font-bold" href="#">View all</a>
@@ -671,17 +671,17 @@ export const MobileSafety: React.FC = () => {
 <Icon name="verified_user" size={20} />
 </span>
 <div>
-<h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Safety-First Certified</h3>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Lab-tested • BIS India compliant</p>
+<h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Safety-First Design</h3>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Safety info on every product • BIS India compliant</p>
 </div>
 </div>
-<a className="font-label-sm text-label-sm text-primary font-bold" href="#">Certificates</a>
+<a className="font-label-sm text-label-sm text-primary font-bold" href="#">Safety Details</a>
 </div>
 <div className="grid grid-cols-2 gap-3">
 
 <div className="bg-surface-container-lowest rounded-2xl p-3 shadow-[0_4px_0_#e7eeff] flex flex-col justify-between">
 <div className="w-full h-28 rounded-xl bg-surface-container overflow-hidden mb-2 relative">
-<img className="w-full h-full object-cover" data-alt="Safe rounded edge organic wooden rocking horse toy with certified BIS compliance mark label in soft natural playroom setting." src="/stitch-v2/img_9ccc17f408.png"/>
+<img className="w-full h-full object-cover" data-alt="Safe rounded edge organic wooden rocking horse toy with BIS compliance mark label in soft natural playroom setting." src="/stitch-v2/img_9ccc17f408.png"/>
 <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] font-bold">
             BIS Safe Toys
           </span>
@@ -691,7 +691,7 @@ export const MobileSafety: React.FC = () => {
 <div className="flex items-center justify-between mt-2 pt-2 bg-surface-container-low rounded-xl px-2 py-1">
 <span className="font-headline-sm text-[15px] font-bold text-primary">₹2,499</span>
 <span className="font-label-sm text-[10px] text-tertiary-container font-bold flex items-center">
-<Icon name="shield" size={13} /> 100% Safe
+<Icon name="shield" size={13} /> Safe Materials
           </span>
 </div>
 </div>
@@ -700,15 +700,15 @@ export const MobileSafety: React.FC = () => {
 <div className="w-full h-28 rounded-xl bg-surface-container overflow-hidden mb-2 relative">
 <img className="w-full h-full object-cover" data-alt="Medical-grade silicone manual breast pump with soft suction cushion and ergonomic handle on clean light marble." src="/stitch-v2/img_1429d93484.png"/>
 <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] font-bold">
-            FDA Approved
+            Food-Grade Materials
           </span>
 </div>
 <h4 className="font-label-md text-label-md text-on-surface font-bold line-clamp-1">Comfort Silicone Pump</h4>
-<p className="font-body-sm text-[12px] text-on-surface-variant">100% Food-Grade Silicone</p>
+<p className="font-body-sm text-[12px] text-on-surface-variant">Food-Grade Silicone</p>
 <div className="flex items-center justify-between mt-2 pt-2 bg-surface-container-low rounded-xl px-2 py-1">
 <span className="font-headline-sm text-[15px] font-bold text-primary">₹899</span>
 <span className="font-label-sm text-[10px] text-tertiary-container font-bold flex items-center">
-<Icon name="shield" size={13} /> 100% Safe
+<Icon name="shield" size={13} /> Safe Materials
           </span>
 </div>
 </div>

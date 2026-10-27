@@ -357,11 +357,11 @@ export const SkyBotSheet: React.FC = () => {
           </div>
         )}
 
-        {/* Quick Negotiation Chips: "Tap:" */}
+        {/* Quick Negotiation Chips: "Suggested offers:" */}
         {activeProduct && !isFinalRound && !isAccepted && (
           <div className="px-4 py-2 flex items-center gap-2 overflow-x-auto shrink-0 bg-surface-bright border-t border-surface-container">
             <span className="font-label-sm text-label-sm text-on-surface-variant shrink-0 flex items-center gap-1 font-bold">
-              <Icon name="touch_app" className="w-4 h-4" /> Tap:
+              <Icon name="touch_app" className="w-4 h-4" /> Suggested offers:
             </span>
 
             {quickOffers.map((price) => (
