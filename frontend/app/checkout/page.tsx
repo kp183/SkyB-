@@ -23,6 +23,17 @@ export default function CheckoutPage() {
       try {
         const data = await api.getCart();
         setCart(data);
+
+        if (typeof window !== "undefined") {
+          const params = new URLSearchParams(window.location.search);
+          const oid = params.get("order_id");
+          if (oid) {
+            const existing = await api.getOrder(Number(oid));
+            if (existing) {
+              setCreatedOrder(existing);
+            }
+          }
+        }
       } catch (err: any) {
         if (err.status === 401) window.location.href = "/login";
       } finally {
@@ -34,6 +45,7 @@ export default function CheckoutPage() {
 
   const handleCreateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("[CHECKOUT] handleCreateOrder called, address len:", address.trim().length);
     if (!address.trim() || address.trim().length < 10) {
       setAddressError(
         "Please enter a complete delivery address (building, street, city, pincode, minimum 10 characters)."
@@ -46,8 +58,10 @@ export default function CheckoutPage() {
 
     try {
       const order = await api.checkout(address.trim());
+      console.log("[CHECKOUT] Order successfully created with ID:", order?.id);
       setCreatedOrder(order);
     } catch (err: any) {
+      console.error("[CHECKOUT] Checkout API error:", err);
       setError(err.message || "Failed to process checkout");
     } finally {
       setIsProcessing(false);
@@ -107,13 +121,22 @@ export default function CheckoutPage() {
                 {createdOrder.delivery_address}
               </p>
             </div>
-            <Link
-              href="/orders"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary py-3 px-4 font-bold text-sm sm:text-base shadow-[0_4px_0_#730425] hover:brightness-105 transition-all whitespace-nowrap"
-            >
-              <span>View Order History</span>
-              <Icon name="history" size={18} className="shrink-0" />
-            </Link>
+            <div className="flex flex-col gap-2 pt-2">
+              <Link
+                href={`/orders/${createdOrder.id}/confirmation`}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary py-3 px-4 font-bold text-sm sm:text-base shadow-[0_4px_0_#730425] hover:brightness-105 transition-all whitespace-nowrap"
+              >
+                <span>View Order Confirmation</span>
+                <Icon name="check_circle" size={18} className="shrink-0" />
+              </Link>
+              <Link
+                href="/orders"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-surface-container text-on-surface py-2.5 px-4 font-bold text-sm shadow-[0_2px_0_#bdc8d1] hover:bg-surface-container-high transition-all"
+              >
+                <span>Order History</span>
+                <Icon name="history" size={16} className="shrink-0" />
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="rounded-2xl bg-surface-container-lowest p-6 sm:p-8 shadow-[0_8px_0_#fe7488] space-y-4 border-2 border-secondary-container">
@@ -131,6 +154,7 @@ export default function CheckoutPage() {
             </p>
             <div className="flex gap-3 pt-2">
               <button
+                id="mock-pay-retry-btn"
                 onClick={() => setPaymentResult(null)}
                 className="flex-1 rounded-full bg-primary text-on-primary py-2.5 px-4 font-bold text-sm shadow-[0_3px_0_#004965] hover:bg-on-primary-container cursor-pointer transition-all"
               >
@@ -177,6 +201,7 @@ export default function CheckoutPage() {
           {!createdOrder ? (
             <form
               onSubmit={handleCreateOrder}
+              noValidate
               className="rounded-2xl bg-surface-container-lowest p-4 sm:p-6 shadow-[0_8px_0_#bdc8d1] space-y-4"
             >
               <div className="flex items-center gap-2">
@@ -189,6 +214,7 @@ export default function CheckoutPage() {
               </div>
               <div>
                 <textarea
+                  id="checkout-address-input"
                   rows={3}
                   value={address}
                   onChange={(e) => {
@@ -196,7 +222,6 @@ export default function CheckoutPage() {
                     if (addressError) setAddressError(null);
                   }}
                   placeholder="Enter full shipping address (flat/house, street, locality, city, pincode)..."
-                  required
                   className={`w-full rounded-xl border p-3 text-xs sm:text-sm text-on-surface focus:outline-none ${
                     addressError
                       ? "border-secondary bg-secondary-fixed/20"
@@ -211,6 +236,7 @@ export default function CheckoutPage() {
               </div>
 
               <button
+                id="checkout-submit-btn"
                 type="submit"
                 disabled={isProcessing}
                 className="w-full rounded-full bg-primary text-on-primary py-3 px-4 font-bold text-sm sm:text-base shadow-[0_4px_0_#004965] hover:bg-on-primary-container active:translate-y-[2px] active:shadow-[0_1px_0_#004965] transition-all cursor-pointer flex items-center justify-center gap-2"
@@ -245,6 +271,7 @@ export default function CheckoutPage() {
               <div className="rounded-xl border border-surface-container-high bg-surface-container-low p-4 space-y-2">
                 <label className="flex items-center gap-2.5 font-bold text-sm text-on-surface cursor-pointer">
                   <input
+                    id="simulate-failure-checkbox"
                     type="checkbox"
                     checked={simulateFailure}
                     onChange={(e) => setSimulateFailure(e.target.checked)}
@@ -262,6 +289,7 @@ export default function CheckoutPage() {
               </div>
 
               <button
+                id="mock-pay-btn"
                 onClick={handleExecuteMockPay}
                 disabled={isProcessing}
                 className={`w-full rounded-full py-3 px-4 font-bold text-sm sm:text-base text-white transition-all cursor-pointer flex items-center justify-center gap-2 ${

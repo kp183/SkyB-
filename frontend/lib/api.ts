@@ -7,7 +7,7 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "http://localhost:8000";
+  "http://127.0.0.1:8000";
 
 export class ApiError extends Error {
   constructor(public message: string, public status: number = 400) {

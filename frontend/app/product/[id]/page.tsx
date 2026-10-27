@@ -10,6 +10,7 @@ import { getProductFallbackImage } from "@/components/ProductCard";
 import Icon from "@/components/Icon";
 import { useSkyBot } from "@/context/SkyBotContext";
 import { api, getToken } from "@/lib/api";
+import { trackRecentlyViewed } from "@/lib/recentlyViewed";
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -42,6 +43,7 @@ export default function ProductDetailPage() {
         setProduct(prod);
         setReviews(revs || []);
         setBundles(bnds || []);
+        trackRecentlyViewed(id);
       } catch (err) {
         console.error("Failed to load product details", err);
       } finally {
