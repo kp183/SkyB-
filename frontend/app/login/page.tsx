@@ -6,10 +6,16 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import Icon from "@/components/Icon";
 
+const SHOW_DEMO_SWITCHER = process.env.NEXT_PUBLIC_DEMO_SWITCHER === "1";
+const DEMO_CUSTOMER_EMAIL = process.env.NEXT_PUBLIC_DEMO_CUSTOMER_EMAIL || "";
+const DEMO_CUSTOMER_PASSWORD = process.env.NEXT_PUBLIC_DEMO_CUSTOMER_PASSWORD || "";
+const DEMO_ADMIN_EMAIL = process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || "";
+const DEMO_ADMIN_PASSWORD = process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD || "";
+
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("parent@skyb.com");
-  const [password, setPassword] = useState("Parent@123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState<"customer" | "admin" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,12 +62,16 @@ export default function LoginPage() {
     }
   };
 
-  // Quick Demo Login: One-Click Customer Login
+  // Quick Demo Login: One-Click Customer Login (env-gated)
   const handleQuickCustomerLogin = async () => {
+    if (!DEMO_CUSTOMER_EMAIL || !DEMO_CUSTOMER_PASSWORD) {
+      setError("Demo customer credentials are not configured in environment variables.");
+      return;
+    }
     setDemoLoading("customer");
     setError(null);
     try {
-      await api.login("parent@skyb.com", "Parent@123");
+      await api.login(DEMO_CUSTOMER_EMAIL, DEMO_CUSTOMER_PASSWORD);
       const target = getTargetUrl("/");
       window.location.href = target;
     } catch (err: any) {
@@ -72,12 +82,16 @@ export default function LoginPage() {
     }
   };
 
-  // Quick Demo Login: One-Click Admin Login
+  // Quick Demo Login: One-Click Admin Login (env-gated)
   const handleQuickAdminLogin = async () => {
+    if (!DEMO_ADMIN_EMAIL || !DEMO_ADMIN_PASSWORD) {
+      setError("Demo admin credentials are not configured in environment variables.");
+      return;
+    }
     setDemoLoading("admin");
     setError(null);
     try {
-      await api.login("admin@skyb.com", "Admin@123");
+      await api.login(DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD);
       window.location.href = "/admin";
     } catch (err: any) {
       console.error("Quick admin login error:", err);
@@ -111,40 +125,42 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Quick Demo Role Switcher */}
-        <div className="rounded-2xl bg-surface-container-low p-4 space-y-3 border border-surface-container shadow-[0_3px_0_#dee8ff]">
-          <div className="flex items-center justify-between">
-            <span className="font-label-sm text-[12px] uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
-              <Icon name="badge" size={16} className="text-primary" />
-              Quick Demo Login (One-Click)
-            </span>
-            <span className="text-[10px] text-outline font-semibold">Faculty / Testing</span>
-          </div>
+        {/* Quick Demo Role Switcher (only rendered when NEXT_PUBLIC_DEMO_SWITCHER=1) */}
+        {SHOW_DEMO_SWITCHER && (
+          <div className="rounded-2xl bg-surface-container-low p-4 space-y-3 border border-surface-container shadow-[0_3px_0_#dee8ff]">
+            <div className="flex items-center justify-between">
+              <span className="font-label-sm text-[12px] uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
+                <Icon name="badge" size={16} className="text-primary" />
+                Quick Demo Login (One-Click)
+              </span>
+              <span className="text-[10px] text-outline font-semibold">Faculty / Testing</span>
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              id="demo-customer-login-btn"
-              onClick={handleQuickCustomerLogin}
-              disabled={loading || demoLoading !== null}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full bg-[#00668a] text-white font-label-md text-xs font-bold shadow-[0_4px_0_#004965] active:translate-y-[2px] active:shadow-[0_2px_0_#004965] hover:brightness-105 transition-all cursor-pointer text-center"
-            >
-              <Icon name="family_restroom" size={16} className="text-white shrink-0" />
-              <span>{demoLoading === "customer" ? "Logging in..." : "Priya Sharma (Customer)"}</span>
-            </button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="demo-customer-login-btn"
+                onClick={handleQuickCustomerLogin}
+                disabled={loading || demoLoading !== null}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full bg-[#00668a] text-white font-label-md text-xs font-bold shadow-[0_4px_0_#004965] active:translate-y-[2px] active:shadow-[0_2px_0_#004965] hover:brightness-105 transition-all cursor-pointer text-center"
+              >
+                <Icon name="family_restroom" size={16} className="text-white shrink-0" />
+                <span>{demoLoading === "customer" ? "Logging in..." : "Priya Sharma (Customer)"}</span>
+              </button>
 
-            <button
-              type="button"
-              id="demo-admin-login-btn"
-              onClick={handleQuickAdminLogin}
-              disabled={loading || demoLoading !== null}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full bg-[#e1a800] text-white font-label-md text-xs font-bold shadow-[0_5px_0_#795900] active:translate-y-[2px] active:shadow-[0_3px_0_#795900] hover:brightness-105 transition-all cursor-pointer text-center"
-            >
-              <Icon name="admin_panel_settings" size={16} className="text-white shrink-0" />
-              <span>{demoLoading === "admin" ? "Logging in..." : "Store Admin (/admin)"}</span>
-            </button>
+              <button
+                type="button"
+                id="demo-admin-login-btn"
+                onClick={handleQuickAdminLogin}
+                disabled={loading || demoLoading !== null}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full bg-[#e1a800] text-white font-label-md text-xs font-bold shadow-[0_5px_0_#795900] active:translate-y-[2px] active:shadow-[0_3px_0_#795900] hover:brightness-105 transition-all cursor-pointer text-center"
+              >
+                <Icon name="admin_panel_settings" size={16} className="text-white shrink-0" />
+                <span>{demoLoading === "admin" ? "Logging in..." : "Store Admin (/admin)"}</span>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Standard Email + Password Form */}
         <form onSubmit={handleLogin} className="space-y-4 pt-1">

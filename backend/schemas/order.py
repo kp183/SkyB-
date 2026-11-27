@@ -10,6 +10,7 @@ class CheckoutRequest(BaseModel):
 class MockPayRequest(BaseModel):
     order_id: int
     simulate_failure: bool = False
+    idempotency_key: Optional[str] = None
 
 
 class OrderItemResponse(BaseModel):

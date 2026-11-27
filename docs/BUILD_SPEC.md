@@ -398,3 +398,24 @@ Currently, once logged in as a Customer, there is no clean way to log out and sw
 ### Verification Before Finishing
 - Run `npm run build` (must pass with 0 TypeScript/build errors).
 - Verify in the browser: (1) Login as Customer -> verify full Order Confirmation page renders all sections down to the footer with real `₹` prices (no `NaN`), (2) Click Profile -> Logout -> Login as Admin -> verify access to `/admin` -> Logout back to Customer.
+
+
+---
+## User Directive: Phase 2.5 Audit Corrections & Phase 3 Verification (2026-11-28)
+
+NOTE ON CURRENT GIT STATE: Branch `design-v2` is currently at commit `f8911f0` (which already includes initial Phase 3 and Phase 4 UI files). Do NOT discard or `git reset --hard` existing Phase 3/4 files—keep them on disk, apply all PART A corrections and PART B verification/fixes below directly on top of the current branch, and commit the result cleanly as `phase-2.5: audit corrections and verification`.
+
+First re-read `docs/BUILD_SPEC.md` and `docs/DECISIONS.md`, confirm you did, and append this message to `docs/BUILD_SPEC.md`. Every claim needs raw command output, a screenshot, or a measurement. Write `NOT VERIFIED` for anything you did not run.
+
+### PART A: CORRECTIONS
+- A1 TESTS: Never skip a failing test. Remove the two skips (`test_stock_decrement_on_success`, `test_bargain_round_limit_enforced`).
+- A2 TEST DATABASE ISOLATION: Tests must never touch `skyb.db`. Use a temporary database fixture and make `conftest` abort if the engine URL points at the dev database. Reset demo DB via `seed.py` + demo-data script and print `bargain_sessions`/`bargain_offers` row counts before and after.
+- A3 DATABASE AND VERSIONS: Print real `DATABASE_URL` host from `.env`, raw version outputs, PostgreSQL `SELECT version()` or `NOT VERIFIED`, and explain earlier report versions.
+- A4 SEED INTEGRITY: Find source of 37 banned-word rows, fix it, run `seed.py` on empty DB, verify 0 banned-word matches, and clean `docs/`.
+- A5 ALGORITHM TRUTH: Print verbatim code with line numbers for all 8 services, recompute the 3 observed bargain values by hand, and replace Audit Item 7.
+- A6 PIXEL DIFFS: Run `pixelmatch` for Home, Product, Cart at 1440 and 390 from production build, save crops/diffs in `docs/design-qa/phase-2/diff/`, report measured percentages, and re-check Track Order claim.
+- A7 DEMO SWITCHER: Gate demo switcher buttons behind `NEXT_PUBLIC_DEMO_SWITCHER=1` (default off) with env credentials, enforce `/admin` redirect for non-admins, verify with Playwright flag OFF, and add README note.
+- A8 BADGE WORDING: Change pill to `"Safety summary: Good/Medium/Low"` and show material chips only when stored safety data supports them.
+
+### PART B: PHASE 3 (1:1 from `stitch_skyb_v2`, locked tokens, no banned words)
+- B1 `/account/child`, B2 `/newborn-checklist` (skip out-of-stock & report added/skipped), B3 `/reorder`, B4 `/orders` & `/orders/[id]`, B5 `/register`, B6 Smart Substitution when `stock_qty == 0`, B7 Mobile (390px) no horizontal scroll.

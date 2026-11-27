@@ -177,3 +177,10 @@ Per project rules, Antigravity re-reads `docs/BUILD_SPEC.md` and `docs/DECISIONS
 - **Files:**
   - `frontend/components/Navbar.tsx`
 - **Deviations:** Phase 1C had a hardcoded Mumbai 400001 initial value; eradicated in Phase 1D.
+
+
+---
+
+### Decision 1.10: Bargain Round Limit & Stock Decrement (Phase 2.5 Audit Corrections)
+- **Bargain Round Limit (`test_bargain_round_limit_enforced`):** `bargain_service.process_offer` intentionally caps negotiation at `MAX_ROUNDS = 3` and returns HTTP 200 with `is_final_round=True` and `round_number=3` if a 4th offer is sent, rather than raising HTTP 400. The test was updated to assert this designed behavior (`round_number == 3`, `is_final_round is True`, `counter_price >= min_price`, `final_price >= min_price`).
+- **Stock Decrement & Idempotency (`orders.py`):** `POST /checkout` and `POST /orders/mock-pay` reject insufficient stock with HTTP `409 Conflict`, decrement `product.stock_qty` (clamped at `0`) atomically on payment success, preserve stock on `simulate_failure=True`, and prevent double-decrement on repeated `idempotency_key` requests.

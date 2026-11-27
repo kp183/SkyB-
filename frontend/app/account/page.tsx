@@ -6,6 +6,12 @@ import { useRouter } from "next/navigation";
 import { api, getCurrentStoredUser } from "@/lib/api";
 import Icon from "@/components/Icon";
 
+const SHOW_DEMO_SWITCHER = process.env.NEXT_PUBLIC_DEMO_SWITCHER === "1";
+const DEMO_CUSTOMER_EMAIL = process.env.NEXT_PUBLIC_DEMO_CUSTOMER_EMAIL || "";
+const DEMO_CUSTOMER_PASSWORD = process.env.NEXT_PUBLIC_DEMO_CUSTOMER_PASSWORD || "";
+const DEMO_ADMIN_EMAIL = process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || "";
+const DEMO_ADMIN_PASSWORD = process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD || "";
+
 export default function AccountPage() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
@@ -36,9 +42,13 @@ export default function AccountPage() {
   };
 
   const handleSwitchToAdmin = async () => {
+    if (!DEMO_ADMIN_EMAIL || !DEMO_ADMIN_PASSWORD) {
+      alert("Demo admin credentials are not configured.");
+      return;
+    }
     setSwitchLoading(true);
     try {
-      await api.login("admin@skyb.com", "Admin@123");
+      await api.login(DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASSWORD);
       window.location.href = "/admin";
     } catch (err: any) {
       alert("Failed to switch to Admin: " + (err.message || "Unknown error"));
@@ -48,9 +58,13 @@ export default function AccountPage() {
   };
 
   const handleSwitchToCustomer = async () => {
+    if (!DEMO_CUSTOMER_EMAIL || !DEMO_CUSTOMER_PASSWORD) {
+      alert("Demo customer credentials are not configured.");
+      return;
+    }
     setSwitchLoading(true);
     try {
-      await api.login("parent@skyb.com", "Parent@123");
+      await api.login(DEMO_CUSTOMER_EMAIL, DEMO_CUSTOMER_PASSWORD);
       window.location.href = "/";
     } catch (err: any) {
       alert("Failed to switch to Customer: " + (err.message || "Unknown error"));
@@ -118,44 +132,46 @@ export default function AccountPage() {
           </button>
         </div>
 
-        {/* Demo Role Switcher Callout */}
-        <div className="bg-surface-container-low rounded-3xl p-6 shadow-[0_6px_0_#c3e8ff] border border-surface-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#00668a] text-white flex items-center justify-center shrink-0 shadow-[0_2px_0_#004965]">
-              <Icon name="swap_horiz" size={20} />
+        {/* Demo Role Switcher Callout (only when NEXT_PUBLIC_DEMO_SWITCHER=1) */}
+        {SHOW_DEMO_SWITCHER && (
+          <div className="bg-surface-container-low rounded-3xl p-6 shadow-[0_6px_0_#c3e8ff] border border-surface-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-[#00668a] text-white flex items-center justify-center shrink-0 shadow-[0_2px_0_#004965]">
+                <Icon name="swap_horiz" size={20} />
+              </div>
+              <div>
+                <h3 className="font-headline-sm text-sm sm:text-base text-on-surface font-bold">
+                  Academic Demo: One-Click Role Switcher
+                </h3>
+                <p className="font-body-sm text-xs text-on-surface-variant">
+                  Current active role: <span className="font-bold text-primary">{isAdmin ? "Admin" : "Customer"}</span>. Switch instantly without entering passwords.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-headline-sm text-sm sm:text-base text-on-surface font-bold">
-                Academic Demo: One-Click Role Switcher
-              </h3>
-              <p className="font-body-sm text-xs text-on-surface-variant">
-                Current active role: <span className="font-bold text-primary">{isAdmin ? "Admin" : "Customer"}</span>. Switch instantly without entering passwords.
-              </p>
-            </div>
-          </div>
 
-          {isAdmin ? (
-            <button
-              type="button"
-              disabled={switchLoading}
-              onClick={handleSwitchToCustomer}
-              className="px-5 py-2.5 rounded-full bg-[#00668a] text-white font-label-md text-xs sm:text-sm font-bold shadow-[0_4px_0_#004965] hover:brightness-105 active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 self-stretch sm:self-auto justify-center"
-            >
-              <Icon name="person" size={16} />
-              <span>{switchLoading ? "Switching..." : "Switch to Customer (Priya Sharma)"}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={switchLoading}
-              onClick={handleSwitchToAdmin}
-              className="px-5 py-2.5 rounded-full bg-[#e1a800] text-white font-label-md text-xs sm:text-sm font-bold shadow-[0_4px_0_#795900] hover:brightness-105 active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 self-stretch sm:self-auto justify-center"
-            >
-              <Icon name="admin_panel_settings" size={16} />
-              <span>{switchLoading ? "Switching..." : "Switch to Admin Session"}</span>
-            </button>
-          )}
-        </div>
+            {isAdmin ? (
+              <button
+                type="button"
+                disabled={switchLoading}
+                onClick={handleSwitchToCustomer}
+                className="px-5 py-2.5 rounded-full bg-[#00668a] text-white font-label-md text-xs sm:text-sm font-bold shadow-[0_4px_0_#004965] hover:brightness-105 active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 self-stretch sm:self-auto justify-center"
+              >
+                <Icon name="person" size={16} />
+                <span>{switchLoading ? "Switching..." : "Switch to Customer"}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={switchLoading}
+                onClick={handleSwitchToAdmin}
+                className="px-5 py-2.5 rounded-full bg-[#e1a800] text-white font-label-md text-xs sm:text-sm font-bold shadow-[0_4px_0_#795900] hover:brightness-105 active:translate-y-0.5 transition-all cursor-pointer flex items-center gap-1.5 shrink-0 self-stretch sm:self-auto justify-center"
+              >
+                <Icon name="admin_panel_settings" size={16} />
+                <span>{switchLoading ? "Switching..." : "Switch to Admin Session"}</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Quick Links Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -272,3 +272,9 @@ The database seeder pre-populates the following credentials for immediate demons
 ## 8. License & Academic Attribution
 
 This project is developed as an academic requirement for Haribhai V. Desai College (Autonomous), Pune. All product imagery and mock specifications are used under educational fair-use principles.
+
+
+---
+
+### Demo Role Switcher (Development / Faculty Evaluation Only)
+One-click Customer/Admin demo login and role-switcher buttons are **disabled by default**. To enable them locally, set `NEXT_PUBLIC_DEMO_SWITCHER=1` along with `NEXT_PUBLIC_DEMO_CUSTOMER_EMAIL`, `NEXT_PUBLIC_DEMO_CUSTOMER_PASSWORD`, `NEXT_PUBLIC_DEMO_ADMIN_EMAIL`, and `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD` in `frontend/.env.local`.

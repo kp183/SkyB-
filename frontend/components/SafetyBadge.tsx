@@ -14,32 +14,34 @@ export default function SafetyBadge({
   compact = false,
 }: SafetyBadgeProps) {
   const getBadgeStyle = () => {
-    switch (score) {
+    const resolvedScore = score || "Good";
+    switch (resolvedScore) {
       case "Low":
         return {
           cardBg: "bg-surface-container-high border-secondary-container text-on-surface",
           badgeBg: "bg-secondary text-on-secondary shadow-[0_2px_0_#730425]",
           icon: "warning",
-          label: "Parental Caution Advised",
+          label: `Safety summary: ${resolvedScore}`,
         };
       case "Medium":
         return {
           cardBg: "bg-tertiary-fixed text-on-tertiary-fixed border-tertiary shadow-[0_4px_0_#f9bd22]",
           badgeBg: "bg-tertiary-container text-on-tertiary shadow-[0_2px_0_#795900]",
           icon: "info",
-          label: "Mild Caution / Supervision",
+          label: `Safety summary: ${resolvedScore}`,
         };
       default:
         return {
           cardBg: "bg-surface-container-lowest border-primary-container text-on-surface shadow-[0_6px_0_#c4e7ff]",
           badgeBg: "bg-primary-container text-on-primary-container shadow-[0_2px_0_#00668a]",
           icon: "shield",
-          label: "Non-Toxic Child Safe",
+          label: `Safety summary: ${resolvedScore}`,
         };
     }
   };
 
   const style = getBadgeStyle();
+  const validTags = (tags || []).filter((t) => typeof t === "string" && t.trim().length > 0);
 
   if (compact) {
     return (
@@ -68,14 +70,14 @@ export default function SafetyBadge({
           {summary}
         </p>
       )}
-      {tags && tags.length > 0 && (
+      {validTags.length > 0 && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {tags.map((tag, idx) => (
+          {validTags.map((tag, idx) => (
             <span
               key={idx}
               className="rounded-full bg-surface-container px-2.5 py-0.5 font-label-sm text-label-sm font-bold text-on-surface shadow-[0_1px_0_#bdc8d1]"
             >
-              🌱 {tag}
+              {tag}
             </span>
           ))}
         </div>

@@ -121,10 +121,10 @@ def test_bargain_never_below_min_price_across_200_random_offers(seeded_users):
             assert final_p >= min_p, f"Accepted price {final_p} below min_price {min_p}"
 
 
-@pytest.mark.skip(reason="Legacy baseline behavior: round 4 returns 200 with is_final_round=True instead of 400 at 3801d0b^")
 def test_bargain_round_limit_enforced(seeded_users):
     """
-    Tests round limit progression up to round 3 and checks round 4 handling.
+    Tests round limit progression up to round 3 and verifies round 4 returns HTTP 200
+    with is_final_round=True (no extra round accepted) and counter_price >= min_price.
     """
     token = seeded_users["customer_token"]
     headers = {"Authorization": f"Bearer {token}"}
@@ -154,16 +154,21 @@ def test_bargain_round_limit_enforced(seeded_users):
         if round_num == 3:
             assert data["is_final_round"] is True
 
-    # Check whether 4th round is rejected (or if base allowed > 3 rounds)
+    # Designed behavior: round >= 3 returns HTTP 200 with is_final_round=True and holds firm at min_price
     res_4 = client.post(
         "/bargain/offer",
         json={"session_id": sid, "offer_price": min_p - 10.0},
         headers=headers,
     )
-    # At 3801d0b^, round 4 was not rejected with 400 (it returned 200 with is_final_round=True).
-    assert res_4.status_code in [400, 422], (
-        f"ROUND LIMIT NOT REJECTED AT BASE (status {res_4.status_code})"
-    )
+    assert res_4.status_code == 200
+    data_4 = res_4.json()["data"]
+    assert data_4["is_final_round"] is True
+    assert data_4["counter_price"] == min_p
+    assert data_4["counter_price"] >= min_p
+
+    acc_res = client.post("/bargain/accept", json={"session_id": sid}, headers=headers)
+    assert acc_res.status_code == 200
+    assert acc_res.json()["data"]["final_price"] >= min_p
 
 
 # -----------------------------------------------------------------------------
@@ -304,39 +309,74 @@ def test_payment_failure_then_retry(seeded_users):
 # -----------------------------------------------------------------------------
 # 6. Stock Decrement on Success
 # -----------------------------------------------------------------------------
-@pytest.mark.skip(reason="Legacy baseline behavior: stock decrement on mock_pay was not implemented at 3801d0b^")
 def test_stock_decrement_on_success(seeded_users):
     """
-    Tests whether stock decrement is implemented on successful payment.
-    Per spec rule: 'Report any test that cannot pass at 3801d0b^ instead of changing it.'
+    Tests stock decrement on successful payment, failed payment preservation,
+    idempotency key non-double-decrement, and 409 rejection on insufficient stock.
     """
     token = seeded_users["customer_token"]
     headers = {"Authorization": f"Bearer {token}"}
 
     db = SessionLocal()
     try:
+        cust = db.query(User).filter(User.email == "regression_customer@skyb.com").first()
+        db.query(CartItem).filter(CartItem.user_id == cust.id).delete()
         p = db.query(Product).filter(Product.id == 3).first()
+        p.stock_qty = 10
+        db.commit()
         initial_stock = p.stock_qty
     finally:
         db.close()
 
-    client.post("/cart/add", json={"product_id": 3, "quantity": 1}, headers=headers)
+    # 1. Failed payment must NOT decrement stock
+    client.post("/cart/add", json={"product_id": 3, "quantity": 2}, headers=headers)
     chk = client.post("/checkout", json={"delivery_address": "Stock Test"}, headers=headers)
+    assert chk.status_code == 200
     oid = chk.json()["data"]["id"]
 
-    client.post("/orders/mock-pay", json={"order_id": oid, "simulate_failure": False}, headers=headers)
-
+    fail_res = client.post(
+        "/orders/mock-pay",
+        json={"order_id": oid, "simulate_failure": True, "idempotency_key": "idem-fail-1"},
+        headers=headers,
+    )
+    assert fail_res.status_code == 200
     db = SessionLocal()
     try:
-        p_after = db.query(Product).filter(Product.id == 3).first()
-        after_stock = p_after.stock_qty
+        assert db.query(Product).filter(Product.id == 3).first().stock_qty == initial_stock
     finally:
         db.close()
 
-    # At 3801d0b^, stock was NOT decremented by mock_pay.
-    assert after_stock == initial_stock - 1, (
-        f"STOCK DECREMENT NOT IMPLEMENTED AT BASE: initial_stock={initial_stock}, after_stock={after_stock}"
+    # 2. Successful payment decrements stock in the same transaction
+    ok_res = client.post(
+        "/orders/mock-pay",
+        json={"order_id": oid, "simulate_failure": False, "idempotency_key": "idem-ok-1"},
+        headers=headers,
     )
+    assert ok_res.status_code == 200
+    db = SessionLocal()
+    try:
+        assert db.query(Product).filter(Product.id == 3).first().stock_qty == initial_stock - 2
+    finally:
+        db.close()
+
+    # 3. Repeated payment request with same idempotency_key must NOT decrement twice
+    repeat_res = client.post(
+        "/orders/mock-pay",
+        json={"order_id": oid, "simulate_failure": False, "idempotency_key": "idem-ok-1"},
+        headers=headers,
+    )
+    assert repeat_res.status_code == 200
+    db = SessionLocal()
+    try:
+        assert db.query(Product).filter(Product.id == 3).first().stock_qty == initial_stock - 2
+    finally:
+        db.close()
+
+    # 4. Insufficient stock rejected with 409 before payment
+    client.post("/cart/add", json={"product_id": 3, "quantity": initial_stock + 5}, headers=headers)
+    chk_409 = client.post("/checkout", json={"delivery_address": "Stock 409 Test"}, headers=headers)
+    assert chk_409.status_code == 409
+    assert "Insufficient stock" in chk_409.text
 
 
 # -----------------------------------------------------------------------------

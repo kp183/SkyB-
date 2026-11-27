@@ -51,9 +51,14 @@ export default function NewbornChecklistPage() {
   const [addingAll, setAddingAll] = useState(false);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
 
+  const getStorageKey = () => {
+    const u = getCurrentStoredUser();
+    return `skyb_newborn_checklist_${u?.id || "guest"}`;
+  };
+
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("skyb_newborn_checklist");
+      const saved = localStorage.getItem(getStorageKey());
       if (saved) {
         setCheckedIds(JSON.parse(saved));
       }
@@ -89,7 +94,7 @@ export default function NewbornChecklistPage() {
     setCheckedIds((prev) => {
       const next = { ...prev, [id]: !prev[id] };
       try {
-        localStorage.setItem("skyb_newborn_checklist", JSON.stringify(next));
+        localStorage.setItem(getStorageKey(), JSON.stringify(next));
       } catch {
         // ignore
       }
@@ -129,16 +134,28 @@ export default function NewbornChecklistPage() {
     if (selectedUnaddedItems.length === 0) return;
     setAddingAll(true);
     setStatusBanner(null);
-    let count = 0;
+    const addedNames: string[] = [];
+    const skippedNames: string[] = [];
     try {
       for (const item of selectedUnaddedItems) {
+        if (Number(item.product.stock_qty ?? 0) <= 0) {
+          skippedNames.push(item.product.name || item.title);
+          continue;
+        }
         await api.addToCart(item.product.id, item.recQty);
         setAddedIds((prev) => ({ ...prev, [item.id]: true }));
         setCheckedIds((prev) => ({ ...prev, [item.id]: true }));
-        count++;
+        addedNames.push(item.product.name || item.title);
       }
       window.dispatchEvent(new Event("skyb_cart_change"));
-      setStatusBanner(`Added ${count} newborn essentials to your cart!`);
+      const parts: string[] = [];
+      if (addedNames.length > 0) {
+        parts.push(`Added (${addedNames.length}): ${addedNames.join(", ")}`);
+      }
+      if (skippedNames.length > 0) {
+        parts.push(`Skipped out-of-stock (${skippedNames.length}): ${skippedNames.join(", ")}`);
+      }
+      setStatusBanner(parts.join(" | ") || "No eligible items to add.");
     } catch (err: any) {
       alert(err.message || "Some items could not be added to cart");
     } finally {

@@ -1,19 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { api } from "@/lib/api";
+import { usePathname, useRouter } from "next/navigation";
+import { api, getCurrentStoredUser, getToken } from "@/lib/api";
 import Icon from "@/components/Icon";
+
+const SHOW_DEMO_SWITCHER = process.env.NEXT_PUBLIC_DEMO_SWITCHER === "1";
+const DEMO_CUSTOMER_EMAIL = process.env.NEXT_PUBLIC_DEMO_CUSTOMER_EMAIL || "";
+const DEMO_CUSTOMER_PASSWORD = process.env.NEXT_PUBLIC_DEMO_CUSTOMER_PASSWORD || "";
 
 export default function AdminHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const [switching, setSwitching] = useState(false);
+  const [authorized, setAuthorized] = useState(false);
+
+  useEffect(() => {
+    const token = getToken();
+    const user = getCurrentStoredUser();
+    if (!token || !user || user.role !== "admin") {
+      router.replace("/login?next=/admin");
+      return;
+    }
+    setAuthorized(true);
+  }, [router]);
 
   const handleSwitchToCustomer = async () => {
+    if (!DEMO_CUSTOMER_EMAIL || !DEMO_CUSTOMER_PASSWORD) {
+      alert("Demo customer credentials are not configured.");
+      return;
+    }
     setSwitching(true);
     try {
-      await api.login("parent@skyb.com", "Parent@123");
+      await api.login(DEMO_CUSTOMER_EMAIL, DEMO_CUSTOMER_PASSWORD);
       window.location.href = "/";
     } catch (err: any) {
       alert("Failed to switch: " + (err.message || "Unknown error"));
@@ -26,6 +46,10 @@ export default function AdminHeader() {
     api.logout();
     window.location.href = "/login";
   };
+
+  if (!authorized) {
+    return null;
+  }
 
   const navItems = [
     { label: "Dashboard", href: "/admin/dashboard", icon: "dashboard" },
@@ -71,15 +95,17 @@ export default function AdminHeader() {
 
         {/* Bottom Admin User Card + Role Switcher */}
         <div className="space-y-2.5">
-          <button
-            type="button"
-            disabled={switching}
-            onClick={handleSwitchToCustomer}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#00668a] text-white font-label-md text-xs font-bold shadow-[0_3px_0_#004965] hover:brightness-105 active:translate-y-0.5 transition-all cursor-pointer"
-          >
-            <Icon name="swap_horiz" size={16} />
-            <span>{switching ? "Switching..." : "Switch to Customer"}</span>
-          </button>
+          {SHOW_DEMO_SWITCHER && (
+            <button
+              type="button"
+              disabled={switching}
+              onClick={handleSwitchToCustomer}
+              className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#00668a] text-white font-label-md text-xs font-bold shadow-[0_3px_0_#004965] hover:brightness-105 active:translate-y-0.5 transition-all cursor-pointer"
+            >
+              <Icon name="swap_horiz" size={16} />
+              <span>{switching ? "Switching..." : "Switch to Customer"}</span>
+            </button>
+          )}
 
           <div className="p-2.5 rounded-2xl bg-surface-container flex items-center justify-between shadow-[0_3px_0_#d5e3fc]">
             <div className="flex items-center gap-2 min-w-0">
@@ -137,15 +163,17 @@ export default function AdminHeader() {
               <span className="hidden sm:inline">View Store</span>
             </Link>
 
-            <button
-              type="button"
-              disabled={switching}
-              onClick={handleSwitchToCustomer}
-              className="lg:hidden flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#00668a] text-white font-label-md text-xs font-bold shadow-[0_3px_0_#004965] cursor-pointer"
-            >
-              <Icon name="swap_horiz" size={15} />
-              <span>Customer</span>
-            </button>
+            {SHOW_DEMO_SWITCHER && (
+              <button
+                type="button"
+                disabled={switching}
+                onClick={handleSwitchToCustomer}
+                className="lg:hidden flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#00668a] text-white font-label-md text-xs font-bold shadow-[0_3px_0_#004965] cursor-pointer"
+              >
+                <Icon name="swap_horiz" size={15} />
+                <span>Customer</span>
+              </button>
+            )}
 
             <button
               type="button"
