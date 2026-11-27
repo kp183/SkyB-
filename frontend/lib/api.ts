@@ -370,6 +370,13 @@ export const api = {
     });
   },
 
+  async updateChild(id: number, data: { name?: string; birth_date?: string; height_cm?: number; weight_kg?: number }) {
+    return request<any>(`/children/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+  },
+
   // Admin
   async getAdminDashboard() {
     return request<any>("/admin/dashboard");

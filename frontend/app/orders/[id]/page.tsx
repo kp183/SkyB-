@@ -45,10 +45,10 @@ export default function TrackOrderPage({ params }: TrackOrderPageProps) {
 
   const formattedDate = order?.created_at
     ? new Date(order.created_at).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    })
     : "Today";
 
   const totalAmount = order?.total_amount ? Number(order.total_amount).toFixed(2) : "0.00";
@@ -87,10 +87,11 @@ export default function TrackOrderPage({ params }: TrackOrderPageProps) {
             <div className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <span className="bg-secondary-container text-on-secondary px-3 py-0.5 rounded-full font-label-sm text-label-sm uppercase tracking-wide font-extrabold">
-                  {order?.status ? order.status.replace("_", " ").toUpperCase() : "PLACED"}
-                </span>
-                <span className="font-body-sm text-body-sm text-on-surface-variant font-bold">
-                  Courier Partner: ExpressWing India
+                  {order?.status === "pending_payment"
+                    ? "PAYMENT PENDING"
+                    : order?.status
+                    ? order.status.replace("_", " ").toUpperCase()
+                    : "PLACED"}
                 </span>
               </div>
               <h1 className="font-headline-lg text-headline-lg text-primary font-bold tracking-tight">
@@ -127,9 +128,8 @@ export default function TrackOrderPage({ params }: TrackOrderPageProps) {
               {/* Step 2 */}
               <div className="flex flex-col items-center text-center w-1/4">
                 <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center font-bold mb-2 shadow-md ${
-                    isConfirmed || isShipped || isDelivered ? "bg-[#00668a] text-white" : "bg-surface-container text-outline"
-                  }`}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center font-bold mb-2 shadow-md ${isConfirmed || isShipped || isDelivered ? "bg-[#00668a] text-white" : "bg-surface-container text-outline"
+                    }`}
                 >
                   <Icon name="check" size={24} className={isConfirmed || isShipped || isDelivered ? "text-white" : "text-outline"} />
                 </div>
@@ -142,9 +142,8 @@ export default function TrackOrderPage({ params }: TrackOrderPageProps) {
               {/* Step 3 */}
               <div className="flex flex-col items-center text-center w-1/4 relative">
                 <div
-                  className={`w-14 h-14 rounded-full flex items-center justify-center mb-2 shadow-lg ${
-                    isShipped || isDelivered ? "bg-[#00668a] text-white" : "bg-surface-container text-outline"
-                  }`}
+                  className={`w-14 h-14 rounded-full flex items-center justify-center mb-2 shadow-lg ${isShipped || isDelivered ? "bg-[#00668a] text-white" : "bg-surface-container text-outline"
+                    }`}
                 >
                   <Icon name="local_shipping" size={28} className={isShipped || isDelivered ? "text-white animate-pulse" : "text-outline"} />
                 </div>
@@ -157,9 +156,8 @@ export default function TrackOrderPage({ params }: TrackOrderPageProps) {
               {/* Step 4 */}
               <div className="flex flex-col items-center text-center w-1/4">
                 <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center font-bold mb-2 ${
-                    isDelivered ? "bg-[#00668a] text-white shadow-md" : "bg-surface-container-high text-on-surface-variant"
-                  }`}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center font-bold mb-2 ${isDelivered ? "bg-[#00668a] text-white shadow-md" : "bg-surface-container-high text-on-surface-variant"
+                    }`}
                 >
                   <Icon name="home_pin" size={24} className={isDelivered ? "text-white" : "text-on-surface-variant"} />
                 </div>

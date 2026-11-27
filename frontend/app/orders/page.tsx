@@ -39,10 +39,31 @@ export default function OrdersPage() {
     }
   };
 
+  const formatOrderStatus = (status: string) => {
+    switch ((status || "").toLowerCase()) {
+      case "pending_payment":
+        return "Payment Pending";
+      case "payment_failed":
+        return "Payment Failed";
+      case "placed":
+        return "Placed";
+      case "confirmed":
+        return "Confirmed";
+      case "shipped":
+        return "Shipped";
+      case "delivered":
+        return "Delivered";
+      case "cancelled":
+        return "Cancelled";
+      default:
+        return status ? status.replace("_", " ") : "Placed";
+    }
+  };
+
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center text-sm text-on-surface-variant animate-pulse">
-        Retrieving your quest delivery history...
+        Loading your order history...
       </div>
     );
   }
@@ -59,7 +80,7 @@ export default function OrdersPage() {
 
       <h1 className="text-xl sm:text-2xl font-bold text-on-surface flex items-center gap-2.5">
         <Icon name="inventory_2" className="text-primary shrink-0" size={28} />
-        <span>Order &amp; Loot History</span>
+        <span>My Orders</span>
       </h1>
 
       {orders.length === 0 ? (
@@ -69,14 +90,14 @@ export default function OrdersPage() {
           </div>
           <p className="font-bold text-lg sm:text-xl text-on-surface">No orders placed yet!</p>
           <p className="text-sm text-on-surface-variant max-w-sm mx-auto">
-            Your delivery history is waiting for your first adventure loot.
+            Your order history will appear here once you complete your first purchase.
           </p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-6 py-3 font-bold text-sm sm:text-base shadow-[0_4px_0_#004965] hover:bg-on-primary-container transition-all"
+            className="inline-flex items-center gap-2 rounded-full bg-[#00668a] text-white px-6 py-3 font-bold text-sm sm:text-base shadow-[0_4px_0_#004965] transition-all"
           >
-            <span>Explore Playground</span>
-            <Icon name="rocket_launch" size={18} />
+            <span>Browse Products</span>
+            <Icon name="arrow_forward" size={18} />
           </Link>
         </div>
       ) : (
@@ -106,10 +127,10 @@ export default function OrdersPage() {
                         order.status
                       )}`}
                     >
-                      {order.status.replace("_", " ")}
+                      {formatOrderStatus(order.status)}
                     </span>
                     <span className="text-lg sm:text-xl font-extrabold text-primary">
-                      ₹{order.total_amount.toFixed(2)}
+                      ₹{Number(order.total_amount).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                 </div>
@@ -126,19 +147,35 @@ export default function OrdersPage() {
                         {item.size_at_purchase ? `(Size: ${item.size_at_purchase})` : ""}
                       </span>
                       <span className="font-bold text-on-surface">
-                        ₹{item.subtotal.toFixed(2)}
+                        ₹{Number(item.subtotal).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <div className="border-t border-surface-container-high pt-3 text-[11px] text-on-surface-variant flex flex-col sm:flex-row justify-between gap-1">
-                  <span>Shipping to: {order.delivery_address}</span>
-                  {order.discount_applied > 0 && (
-                    <span className="text-primary font-bold">
-                      Saved: ₹{order.discount_applied.toFixed(2)} with coupon {order.applied_coupon_code}
-                    </span>
-                  )}
+                <div className="border-t border-surface-container-high pt-3 text-[11px] text-on-surface-variant flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                  <div>
+                    <span>Shipping to: {order.delivery_address}</span>
+                    {order.discount_applied > 0 && (
+                      <span className="block text-primary font-bold">
+                        Saved: ₹{Number(order.discount_applied).toFixed(2)} with coupon {order.applied_coupon_code}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/orders/${order.id}`}
+                      className="px-4 py-1.5 rounded-full bg-[#00668a] text-white font-label-sm text-xs font-bold shadow-[0_3px_0_#004965]"
+                    >
+                      Track Order
+                    </Link>
+                    <Link
+                      href={`/orders/${order.id}/confirmation`}
+                      className="px-4 py-1.5 rounded-full bg-surface-container text-on-surface font-label-sm text-xs font-bold shadow-[0_2px_0_#bdc8d1]"
+                    >
+                      Details
+                    </Link>
+                  </div>
                 </div>
               </div>
             );

@@ -38,7 +38,11 @@ export default function RegisterPage() {
       await api.register(name.trim(), email.trim(), password);
       window.location.href = "/";
     } catch (err: any) {
-      setError(err.message || "Registration failed");
+      if (err?.status === 429) {
+        setError("Too many attempts. Please wait a minute before trying again.");
+      } else {
+        setError(err.message || "Registration failed");
+      }
     } finally {
       setLoading(false);
     }
@@ -81,11 +85,10 @@ export default function RegisterPage() {
                 }}
                 required
                 placeholder="e.g. Priya Sharma"
-                className={`w-full h-12 rounded-full border pl-11 pr-4 font-body-md text-body-md text-on-surface focus:outline-none bg-surface-container-low ${
-                  fieldErrors.name
-                    ? "border-secondary bg-secondary-fixed/20"
-                    : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
-                }`}
+                className={`w-full h-12 rounded-full border pl-11 pr-4 font-body-md text-body-md text-on-surface focus:outline-none bg-surface-container-low ${fieldErrors.name
+                  ? "border-secondary bg-secondary-fixed/20"
+                  : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
+                  }`}
               />
               <div className="absolute left-3.5 top-3.5 text-on-surface-variant pointer-events-none">
                 <Icon name="person" size={20} />
@@ -112,11 +115,10 @@ export default function RegisterPage() {
                 }}
                 required
                 placeholder="you@example.com"
-                className={`w-full h-12 rounded-full border pl-11 pr-4 font-body-md text-body-md text-on-surface focus:outline-none bg-surface-container-low ${
-                  fieldErrors.email
-                    ? "border-secondary bg-secondary-fixed/20"
-                    : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
-                }`}
+                className={`w-full h-12 rounded-full border pl-11 pr-4 font-body-md text-body-md text-on-surface focus:outline-none bg-surface-container-low ${fieldErrors.email
+                  ? "border-secondary bg-secondary-fixed/20"
+                  : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
+                  }`}
               />
               <div className="absolute left-3.5 top-3.5 text-on-surface-variant pointer-events-none">
                 <Icon name="mail" size={20} />
@@ -143,11 +145,10 @@ export default function RegisterPage() {
                 }}
                 required
                 placeholder="••••••••"
-                className={`w-full h-12 rounded-full border pl-11 pr-4 font-body-md text-body-md text-on-surface focus:outline-none bg-surface-container-low ${
-                  fieldErrors.password
-                    ? "border-secondary bg-secondary-fixed/20"
-                    : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
-                }`}
+                className={`w-full h-12 rounded-full border pl-11 pr-4 font-body-md text-body-md text-on-surface focus:outline-none bg-surface-container-low ${fieldErrors.password
+                  ? "border-secondary bg-secondary-fixed/20"
+                  : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
+                  }`}
               />
               <div className="absolute left-3.5 top-3.5 text-on-surface-variant pointer-events-none">
                 <Icon name="key" size={20} />
@@ -165,7 +166,7 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full flex items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary py-3.5 text-sm sm:text-base font-bold shadow-[0_4px_0_#730425] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#730425] transition-all cursor-pointer whitespace-nowrap"
           >
-            <span>{loading ? "Creating Explorer Account..." : "Create Account"}</span>
+            <span>{loading ? "Creating Account..." : "Create Account"}</span>
             <Icon name="arrow_forward" size={18} />
           </button>
         </form>
