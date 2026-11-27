@@ -382,6 +382,10 @@ export const api = {
     return request<any>("/admin/dashboard");
   },
 
+  async getAdminChartData(days: number = 14) {
+    return request<any[]>(`/admin/chart-data?days=${days}`);
+  },
+
   async getAdminOrders(status?: string) {
     const qs = status ? `?status=${status}` : "";
     return request<any[]>(`/admin/orders${qs}`);
@@ -405,6 +409,13 @@ export const api = {
   async createCoupon(data: any) {
     return request<any>("/coupons", {
       method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async updateCoupon(id: number, data: any) {
+    return request<any>(`/coupons/${id}`, {
+      method: "PUT",
       body: JSON.stringify(data),
     });
   },

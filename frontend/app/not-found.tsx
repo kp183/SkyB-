@@ -17,23 +17,23 @@ export default function NotFound() {
         Lost in the Playground?
       </h1>
       <p className="mt-2 max-w-md font-body-md text-body-md text-on-surface-variant leading-relaxed">
-        The toy, romper, or loot chest you are seeking isn't here or has bounced away!
+        The toy, romper, or essential you are looking for isn&apos;t here or has moved!
       </p>
 
       <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
         <Link
           href="/"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-6 py-3 text-sm sm:text-base font-bold shadow-[0_4px_0_#004965] hover:bg-on-primary-container transition-all"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#00668a] text-white px-6 py-3 text-sm sm:text-base font-bold shadow-[0_4px_0_#004965] hover:brightness-105 transition-all"
         >
           <Icon name="arrow_back" size={18} />
           <span>Back to Catalog</span>
         </Link>
         <Link
           href="/cart"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-surface-container text-on-surface px-6 py-3 text-sm sm:text-base font-bold shadow-[0_2px_0_#bdc8d1] hover:bg-surface-container-high transition-all"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#fe7488] text-white px-6 py-3 text-sm sm:text-base font-bold shadow-[0_5px_0_#730425] hover:brightness-105 transition-all"
         >
           <Icon name="shopping_bag" size={18} />
-          <span>View Loot Cart</span>
+          <span>View Cart</span>
         </Link>
       </div>
     </div>

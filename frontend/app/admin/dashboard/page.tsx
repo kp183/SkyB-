@@ -7,14 +7,20 @@ import Icon from "@/components/Icon";
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<any>(null);
+  const [chartData, setChartData] = useState<any[]>([]);
+  const [days, setDays] = useState<number>(14);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadStats() {
       try {
-        const data = await api.getAdminDashboard();
+        const [data, chart] = await Promise.all([
+          api.getAdminDashboard(),
+          api.getAdminChartData(days).catch(() => []),
+        ]);
         setStats(data);
+        setChartData(chart || []);
       } catch (err: any) {
         if (err.status === 403 || err.status === 401) {
           setError("Admin access required. Please login with an administrator account.");
@@ -26,7 +32,7 @@ export default function AdminDashboardPage() {
       }
     }
     loadStats();
-  }, []);
+  }, [days]);
 
   if (loading) {
     return (
@@ -152,6 +158,70 @@ export default function AdminDashboardPage() {
             Customer Accounts
           </p>
         </div>
+      </div>
+
+      {/* Revenue & Order Activity Chart */}
+      <div className="rounded-2xl bg-surface-container-lowest p-6 shadow-[0_8px_0_#c4e7ff] border border-surface-container-high space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-on-surface flex items-center gap-2">
+              <Icon name="bar_chart" size={22} className="text-primary" />
+              <span>Store Revenue &amp; Orders ({days} Days)</span>
+            </h2>
+            <p className="font-body-sm text-xs text-on-surface-variant">
+              Real-time aggregation across placed, confirmed, shipped, and delivered orders
+            </p>
+          </div>
+          <div className="flex items-center bg-surface-container-low rounded-full p-1">
+            {[7, 14, 30].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDays(d)}
+                className={`px-3 py-1 rounded-full font-label-sm text-xs font-bold cursor-pointer transition-all ${
+                  days === d
+                    ? "bg-[#00668a] text-white shadow-[0_2px_0_#004965]"
+                    : "text-on-surface-variant hover:text-on-surface"
+                }`}
+              >
+                {d} Days
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {chartData.length > 0 ? (
+          <div className="pt-2">
+            {(() => {
+              const maxRev = Math.max(1, ...chartData.map((c) => Number(c.revenue || 0)));
+              return (
+                <div className="flex items-end gap-1.5 sm:gap-2 h-44 pt-4 border-b border-surface-container">
+                  {chartData.map((point) => {
+                    const rev = Number(point.revenue || 0);
+                    const pct = Math.max(4, Math.round((rev / maxRev) * 100));
+                    return (
+                      <div
+                        key={point.date}
+                        title={`${point.date}: ₹${rev.toLocaleString("en-IN")} (${point.order_count} orders)`}
+                        className="flex-1 flex flex-col items-center justify-end h-full group"
+                      >
+                        <div
+                          className="w-full max-w-[28px] rounded-t-lg bg-[#00668a] group-hover:bg-[#fe7488] transition-colors"
+                          style={{ height: `${pct}%` }}
+                        />
+                        <span className="text-[9px] text-outline mt-1 hidden sm:block">
+                          {point.date.slice(5)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </div>
+        ) : (
+          <p className="text-sm text-on-surface-variant">No chart telemetry available yet.</p>
+        )}
       </div>
 
       {/* Low Stock Items Alert Box */}

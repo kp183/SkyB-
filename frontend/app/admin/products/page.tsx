@@ -10,6 +10,7 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   // Form state
   const [name, setName] = useState("");
@@ -22,6 +23,9 @@ export default function AdminProductsPage() {
   const [maxPrice, setMaxPrice] = useState(799);
   const [stockQty, setStockQty] = useState(20);
   const [imageUrl, setImageUrl] = useState("/stitch/rocket-shuttle.png");
+  const [safetyScore, setSafetyScore] = useState<"Good" | "Medium" | "Low">("Good");
+  const [safetySummary, setSafetySummary] = useState("Material and age details on every product.");
+  const [safetyTagsText, setSafetyTagsText] = useState("Child Safe, Non-Toxic");
 
   async function loadProducts() {
     setLoading(true);
@@ -65,27 +69,78 @@ export default function AdminProductsPage() {
     }
 
     setFormError(null);
+    const parsedTags = safetyTagsText
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    const payload = {
+      name: name.trim(),
+      description: description.trim(),
+      category_id: categoryId,
+      age_group: ageGroup.trim(),
+      size: size ? size.trim() : null,
+      price,
+      min_price: minPrice,
+      max_price: maxPrice >= price ? maxPrice : price,
+      stock_qty: stockQty,
+      image_url: imageUrl,
+      safety_score: safetyScore,
+      safety_summary: safetySummary.trim(),
+      safety_tags: parsedTags.length > 0 ? parsedTags : ["Non-Toxic"],
+    };
+
     try {
-      await api.createProduct({
-        name: name.trim(),
-        description: description.trim(),
-        category_id: categoryId,
-        age_group: ageGroup.trim(),
-        size: size ? size.trim() : null,
-        price,
-        min_price: minPrice,
-        max_price: maxPrice,
-        stock_qty: stockQty,
-        image_url: imageUrl,
-        safety_tags: ["Child Safe", "Non-Toxic"],
-      });
+      if (editingId) {
+        await api.updateProduct(editingId, payload);
+      } else {
+        await api.createProduct(payload);
+      }
       setShowAddModal(false);
+      setEditingId(null);
       setName("");
       setDescription("");
       loadProducts();
     } catch (err: any) {
-      setFormError(err.message || "Failed to create product");
+      setFormError(err.message || "Failed to save product");
     }
+  };
+
+  const openCreateModal = () => {
+    setEditingId(null);
+    setName("");
+    setDescription("");
+    setCategoryId(1);
+    setAgeGroup("0-3m");
+    setSize("0-3M");
+    setPrice(799);
+    setMinPrice(550);
+    setMaxPrice(799);
+    setStockQty(20);
+    setSafetyScore("Good");
+    setSafetySummary("Material and age details on every product.");
+    setSafetyTagsText("Child Safe, Non-Toxic");
+    setFormError(null);
+    setShowAddModal(true);
+  };
+
+  const openEditModal = (p: any) => {
+    setEditingId(p.id);
+    setName(p.name || "");
+    setDescription(p.description || "");
+    setCategoryId(p.category_id || 1);
+    setAgeGroup(p.age_group || "0-3m");
+    setSize(p.size || "");
+    setPrice(Number(p.price || 0));
+    setMinPrice(Number(p.min_price || 0));
+    setMaxPrice(Number(p.max_price || p.price || 0));
+    setStockQty(Number(p.stock_qty || 0));
+    setImageUrl(p.image_url || "/stitch/rocket-shuttle.png");
+    setSafetyScore(p.safety_score || "Good");
+    setSafetySummary(p.safety_summary || "");
+    setSafetyTagsText(Array.isArray(p.safety_tags) ? p.safety_tags.join(", ") : "Child Safe, Non-Toxic");
+    setFormError(null);
+    setShowAddModal(true);
   };
 
   const handleDelete = async (id: number) => {
@@ -119,8 +174,8 @@ export default function AdminProductsPage() {
         </div>
 
         <button
-          onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2.5 text-sm sm:text-base font-bold shadow-[0_3px_0_#004965] hover:bg-on-primary-container transition-all cursor-pointer whitespace-nowrap"
+          onClick={openCreateModal}
+          className="inline-flex items-center gap-2 rounded-full bg-[#00668a] text-white px-5 py-2.5 text-sm sm:text-base font-bold shadow-[0_3px_0_#004965] hover:brightness-105 transition-all cursor-pointer whitespace-nowrap"
         >
           <Icon name="add" size={18} />
           <span>Add Product</span>
@@ -179,7 +234,14 @@ export default function AdminProductsPage() {
                     </span>
                   </td>
                   <td className="p-4 font-bold text-on-surface">{p.stock_qty}</td>
-                  <td className="p-4 text-right">
+                  <td className="p-4 text-right whitespace-nowrap">
+                    <button
+                      onClick={() => openEditModal(p)}
+                      className="p-2 text-primary hover:bg-primary-fixed/40 rounded-full transition-colors cursor-pointer mr-1"
+                      title="Edit product"
+                    >
+                      <Icon name="edit" size={20} />
+                    </button>
                     <button
                       onClick={() => handleDelete(p.id)}
                       className="p-2 text-secondary hover:bg-secondary-fixed/50 rounded-full transition-colors cursor-pointer"
@@ -195,12 +257,12 @@ export default function AdminProductsPage() {
         </div>
       )}
 
-      {/* Add Product Modal */}
+      {/* Add / Edit Product Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl bg-surface-container-lowest p-6 shadow-[0_12px_32px_rgba(0,102,138,0.2)] border-2 border-primary-container space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="w-full max-w-lg rounded-2xl bg-surface-container-lowest p-6 shadow-[0_12px_32px_rgba(0,102,138,0.2)] border-2 border-primary-container space-y-4 my-8">
             <h2 className="text-xl sm:text-2xl font-bold text-on-surface">
-              Add New Play Product
+              {editingId ? "Edit Product" : "Add New Product"}
             </h2>
             {formError && (
               <div className="rounded-xl bg-error-container p-2.5 text-on-error-container text-body-sm shadow-[0_2px_0_#ffdad6] flex items-center gap-2">
@@ -255,7 +317,7 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
                   <label className="font-bold text-on-surface">Price (₹)</label>
                   <input
@@ -267,7 +329,19 @@ export default function AdminProductsPage() {
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-on-surface">Min Floor (₹)</label>
+                  <label className="font-bold text-on-surface">Max Price (₹)</label>
+                  <input
+                    type="number"
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                    required
+                    className="mt-1 w-full rounded-full border border-surface-container-high px-3 py-2 focus:border-primary focus:outline-none bg-surface-container-low shadow-[0_2px_0_#bdc8d1]"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-on-surface" title="Used by the Bargain Bot, hidden from customers">
+                    Min Floor (₹)
+                  </label>
                   <input
                     type="number"
                     value={minPrice}
@@ -287,20 +361,62 @@ export default function AdminProductsPage() {
                   />
                 </div>
               </div>
+              <p className="text-[11px] text-outline">
+                Note: Min Floor &amp; Max Price are used by the Bargain Bot and hidden from customers.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="font-bold text-on-surface">Safety Score</label>
+                  <select
+                    value={safetyScore}
+                    onChange={(e) => setSafetyScore(e.target.value as any)}
+                    className="mt-1 w-full rounded-full border border-surface-container-high px-3 py-2 bg-surface-container-low"
+                  >
+                    <option value="Good">Good (Non-Toxic Child Safe)</option>
+                    <option value="Medium">Medium (Mild Caution)</option>
+                    <option value="Low">Low (Parental Caution)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-on-surface">Safety Tags (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={safetyTagsText}
+                    onChange={(e) => setSafetyTagsText(e.target.value)}
+                    placeholder="Non-Toxic, Organic Cotton"
+                    className="mt-1 w-full rounded-full border border-surface-container-high px-3 py-2 bg-surface-container-low"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-on-surface">Safety Summary</label>
+                <input
+                  type="text"
+                  value={safetySummary}
+                  onChange={(e) => setSafetySummary(e.target.value)}
+                  placeholder="Material and age details on every product."
+                  className="mt-1 w-full rounded-full border border-surface-container-high px-4 py-2 bg-surface-container-low"
+                />
+              </div>
 
               <div className="pt-3 flex gap-3">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="flex-1 rounded-full bg-surface-container py-2.5 font-headline-md text-headline-md text-on-surface hover:bg-surface-container-high transition-colors"
+                  onClick={() => {
+                    setShowAddModal(false);
+                    setEditingId(null);
+                  }}
+                  className="flex-1 rounded-full bg-surface-container py-2.5 font-headline-md text-headline-md text-on-surface hover:bg-surface-container-high transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 rounded-full bg-primary text-on-primary py-2.5 font-headline-md text-headline-md shadow-[0_3px_0_#004965] hover:bg-on-primary-container transition-all"
+                  className="flex-1 rounded-full bg-[#00668a] text-white py-2.5 font-headline-md text-headline-md shadow-[0_3px_0_#004965] hover:brightness-105 transition-all cursor-pointer"
                 >
-                  Create Product
+                  {editingId ? "Save Changes" : "Create Product"}
                 </button>
               </div>
             </form>
