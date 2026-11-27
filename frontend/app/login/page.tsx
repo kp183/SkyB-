@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import Icon from "@/components/Icon";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("parent@skyb.com");
   const [password, setPassword] = useState("Parent@123");
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState<"customer" | "admin" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
 
@@ -25,6 +28,17 @@ export default function LoginPage() {
     return Object.keys(errs).length === 0;
   };
 
+  const getTargetUrl = (defaultUrl = "/") => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const nextParam = params.get("next");
+      if (nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")) {
+        return nextParam;
+      }
+    }
+    return defaultUrl;
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
@@ -32,33 +46,64 @@ export default function LoginPage() {
     setError(null);
     try {
       await api.login(email.trim(), password);
-      const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-      const nextParam = params?.get("next");
-      const target = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
+      const target = getTargetUrl("/");
       window.location.href = target;
     } catch (err: any) {
       console.error("Login catch error:", err);
-      setError(err.message || "Invalid credentials");
+      setError(err.message || "Invalid email or password");
     } finally {
       setLoading(false);
     }
   };
 
+  // Quick Demo Login: One-Click Customer Login
+  const handleQuickCustomerLogin = async () => {
+    setDemoLoading("customer");
+    setError(null);
+    try {
+      await api.login("parent@skyb.com", "Parent@123");
+      const target = getTargetUrl("/");
+      window.location.href = target;
+    } catch (err: any) {
+      console.error("Quick customer login error:", err);
+      setError("Customer demo login failed: " + (err.message || "Unknown error"));
+    } finally {
+      setDemoLoading(null);
+    }
+  };
+
+  // Quick Demo Login: One-Click Admin Login
+  const handleQuickAdminLogin = async () => {
+    setDemoLoading("admin");
+    setError(null);
+    try {
+      await api.login("admin@skyb.com", "Admin@123");
+      window.location.href = "/admin";
+    } catch (err: any) {
+      console.error("Quick admin login error:", err);
+      setError("Admin demo login failed: " + (err.message || "Unknown error"));
+    } finally {
+      setDemoLoading(null);
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <div className="rounded-2xl bg-surface-container-lowest p-6 sm:p-8 shadow-[0_8px_0_#c4e7ff] space-y-6 border border-surface-container-high">
+    <div className="mx-auto max-w-md px-4 py-16 pt-36">
+      <div className="rounded-3xl bg-surface-container-lowest p-6 sm:p-8 shadow-[0_8px_0_#c4e7ff] space-y-6 border border-surface-container">
+        {/* Header */}
         <div className="text-center space-y-2">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-container text-on-primary shadow-[0_3px_0_#00668a]">
-            <Icon name="lock" size={26} />
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#00668a] text-white shadow-[0_4px_0_#004965]">
+            <Icon name="person" size={28} className="text-white" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-on-surface">
-            Sign In to skyB
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+            Sign In to sky<span className="text-[#fe7488]">B</span>
           </h1>
-          <p className="text-xs sm:text-sm text-on-surface-variant">
-            Sign in to view your loot cart, orders, and bargained deals
+          <p className="text-xs sm:text-sm text-on-surface-variant font-body-sm">
+            Sign in to access your bargained deals, cart, and child growth profile
           </p>
         </div>
 
+        {/* Error banner */}
         {error && (
           <div className="rounded-xl bg-error-container p-3 text-on-error-container text-xs sm:text-sm text-center shadow-[0_2px_0_#ffdad6] flex items-center justify-center gap-2">
             <Icon name="error" size={18} className="shrink-0" />
@@ -66,7 +111,43 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        {/* Quick Demo Role Switcher */}
+        <div className="rounded-2xl bg-surface-container-low p-4 space-y-3 border border-surface-container shadow-[0_3px_0_#dee8ff]">
+          <div className="flex items-center justify-between">
+            <span className="font-label-sm text-[12px] uppercase tracking-wider text-primary font-extrabold flex items-center gap-1.5">
+              <Icon name="badge" size={16} className="text-primary" />
+              Quick Demo Login (One-Click)
+            </span>
+            <span className="text-[10px] text-outline font-semibold">Faculty / Testing</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="demo-customer-login-btn"
+              onClick={handleQuickCustomerLogin}
+              disabled={loading || demoLoading !== null}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full bg-[#00668a] text-white font-label-md text-xs font-bold shadow-[0_4px_0_#004965] active:translate-y-[2px] active:shadow-[0_2px_0_#004965] hover:brightness-105 transition-all cursor-pointer text-center"
+            >
+              <Icon name="family_restroom" size={16} className="text-white shrink-0" />
+              <span>{demoLoading === "customer" ? "Logging in..." : "Priya Sharma (Customer)"}</span>
+            </button>
+
+            <button
+              type="button"
+              id="demo-admin-login-btn"
+              onClick={handleQuickAdminLogin}
+              disabled={loading || demoLoading !== null}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-full bg-[#e1a800] text-white font-label-md text-xs font-bold shadow-[0_5px_0_#795900] active:translate-y-[2px] active:shadow-[0_3px_0_#795900] hover:brightness-105 transition-all cursor-pointer text-center"
+            >
+              <Icon name="admin_panel_settings" size={16} className="text-white shrink-0" />
+              <span>{demoLoading === "admin" ? "Logging in..." : "Store Admin (/admin)"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Standard Email + Password Form */}
+        <form onSubmit={handleLogin} className="space-y-4 pt-1">
           <div>
             <label className="block text-xs sm:text-sm text-on-surface mb-1 font-bold">
               Email Address
@@ -86,6 +167,7 @@ export default function LoginPage() {
                     ? "border-secondary bg-secondary-fixed/20"
                     : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
                 }`}
+                placeholder="name@example.com"
               />
               <span className="absolute left-3.5 text-on-surface-variant pointer-events-none flex items-center">
                 <Icon name="mail" size={18} />
@@ -117,6 +199,7 @@ export default function LoginPage() {
                     ? "border-secondary bg-secondary-fixed/20"
                     : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
                 }`}
+                placeholder="••••••••"
               />
               <span className="absolute left-3.5 text-on-surface-variant pointer-events-none flex items-center">
                 <Icon name="key" size={18} />
@@ -132,33 +215,19 @@ export default function LoginPage() {
           <button
             id="login-submit-btn"
             type="submit"
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary py-3 px-4 font-bold text-sm sm:text-base shadow-[0_4px_0_#004965] hover:bg-on-primary-container active:translate-y-[2px] active:shadow-[0_1px_0_#004965] transition-all cursor-pointer whitespace-nowrap"
+            disabled={loading || demoLoading !== null}
+            className="w-full flex items-center justify-center gap-2 rounded-full bg-[#fe7488] text-white py-3 px-4 font-bold text-sm sm:text-base shadow-[0_5px_0_#730425] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_3px_0_#730425] transition-all cursor-pointer whitespace-nowrap"
           >
-            <span>{loading ? "Signing in..." : "Sign In to Playground"}</span>
-            <Icon name="arrow_forward" size={18} className="shrink-0" />
+            <span>{loading ? "Signing in..." : "Sign In to skyB"}</span>
+            <Icon name="arrow_forward" size={18} className="shrink-0 text-white" />
           </button>
         </form>
 
-        <div className="rounded-xl bg-surface-container-low p-3 sm:p-4 text-[12px] text-on-surface-variant space-y-1.5 border border-surface-container-high shadow-[0_2px_0_#bdc8d1]">
-          <p className="font-bold text-on-surface flex items-center gap-1.5">
-            <Icon name="badge" size={16} className="text-primary shrink-0" />
-            Demo Evaluation Credentials:
-          </p>
-          <p>
-            Customer: <code className="text-primary font-bold">parent@skyb.com</code> /{" "}
-            <code className="text-primary font-bold">Parent@123</code>
-          </p>
-          <p>
-            Admin: <code className="text-secondary font-bold">admin@skyb.com</code> /{" "}
-            <code className="text-secondary font-bold">Admin@123</code>
-          </p>
-        </div>
-
+        {/* Footer info */}
         <p className="text-center text-xs sm:text-sm text-on-surface-variant">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-bold text-secondary hover:underline">
-            Create explorer account
+          <Link href="/register" className="font-bold text-[#00668a] hover:underline">
+            Create parent account
           </Link>
         </p>
       </div>

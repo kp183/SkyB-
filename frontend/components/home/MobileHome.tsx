@@ -247,7 +247,7 @@ export const MobileDeals: React.FC = () => {
 <div className="relative w-full h-36 rounded-xl bg-surface-container overflow-hidden mb-2">
 <img className="w-full h-full object-cover" data-alt="Chunky natural wooden animal puzzle with rounded chunky pegs for toddler motor skills development, displayed with gentle shadows on a sky-blue playmat." src="/stitch-v2/img_cc583f8a98.png"/>
 <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary font-label-sm text-[10px] font-bold shadow-sm">
-            BIS Compliant
+            Safety Details
           </span>
 <button aria-label="Add to wishlist" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-container-lowest/90 text-secondary flex items-center justify-center shadow-sm active:scale-90 transition-transform">
 <Icon name="favorite_border" size={16} />
@@ -668,11 +668,11 @@ export const MobileSafety: React.FC = () => {
 <div className="flex items-center justify-between mb-3">
 <div className="flex items-center gap-2">
 <span className="w-8 h-8 rounded-full bg-surface-container text-primary flex items-center justify-center">
-<Icon name="verified_user" size={20} />
+<Icon name="shield" size={20} />
 </span>
 <div>
 <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Safety-First Design</h3>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Safety info on every product • BIS India compliant</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Safety info on every product • Material & age guidance</p>
 </div>
 </div>
 <a className="font-label-sm text-label-sm text-primary font-bold" href="#">Safety Details</a>
@@ -681,9 +681,9 @@ export const MobileSafety: React.FC = () => {
 
 <div className="bg-surface-container-lowest rounded-2xl p-3 shadow-[0_4px_0_#e7eeff] flex flex-col justify-between">
 <div className="w-full h-28 rounded-xl bg-surface-container overflow-hidden mb-2 relative">
-<img className="w-full h-full object-cover" data-alt="Safe rounded edge organic wooden rocking horse toy with BIS compliance mark label in soft natural playroom setting." src="/stitch-v2/img_9ccc17f408.png"/>
+<img className="w-full h-full object-cover" data-alt="Safe rounded edge organic wooden rocking horse toy in soft natural playroom setting." src="/stitch-v2/img_9ccc17f408.png"/>
 <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] font-bold">
-            BIS Safe Toys
+            Non-Toxic Toys
           </span>
 </div>
 <h4 className="font-label-md text-label-md text-on-surface font-bold line-clamp-1">Natural Wood Rocker</h4>

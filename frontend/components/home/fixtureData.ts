@@ -332,7 +332,7 @@ export const FIXTURE_DATA = {
     },
     {
       "img": "/stitch-v2/img_91532c4f44.png",
-      "badge": "EN71 Compliant",
+      "badge": "Non-Toxic",
       "rating": "4.9",
       "spec": "• Montessori Sensory",
       "title": "Beechwood Rainbow Arch Stacking Sensory Puzzle",

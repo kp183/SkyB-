@@ -26,6 +26,7 @@ export function getToken(): string | null {
 export function setToken(token: string): void {
   if (typeof window !== "undefined") {
     localStorage.setItem("skyb_token", token);
+    window.dispatchEvent(new Event("skyb_auth_change"));
   }
 }
 
@@ -33,7 +34,12 @@ export function removeToken(): void {
   if (typeof window !== "undefined") {
     localStorage.removeItem("skyb_token");
     localStorage.removeItem("skyb_user");
+    window.dispatchEvent(new Event("skyb_auth_change"));
   }
+}
+
+export function logout(): void {
+  removeToken();
 }
 
 export function getCurrentStoredUser(): any | null {

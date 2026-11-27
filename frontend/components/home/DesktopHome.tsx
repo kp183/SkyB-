@@ -120,15 +120,15 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
         growsWithItems={growsWithItems}
       />
 
-      {/* 9. SAFETY-FIRST PICKS (Strict Compliance Badges) */}
+      {/* 9. SAFETY-FIRST PICKS (Strict Quality Badges) */}
       <ProductRow
         id="safety-grid"
         dataSection="safety-picks"
-        icon="verified_user"
+        icon="shield"
         iconBg="bg-primary-fixed text-primary"
         title="Safety-First Curated Picks"
-        subtitle="Every item complies with Bureau of Indian Standards (BIS) quality standards"
-        tagText="BIS Compliant"
+        subtitle="Material, age suitability, and safety details on every product"
+        tagText="Safety Details"
         tagClass="bg-primary text-on-primary font-label-sm text-[11px] font-extrabold"
         viewAllHref="/catalog"
         isGrid={true}
