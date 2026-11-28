@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import Icon from "@/components/Icon";
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<any[]>([]);
@@ -48,18 +49,18 @@ export default function AdminOrdersPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
       <Link
         href="/admin/dashboard"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_2px_0_#bdc8d1] transition-all"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container text-xs sm:text-sm font-bold shadow-[0_2px_0_#bdc8d1] transition-all"
       >
-        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        <Icon name="arrow_back" size={16} />
         <span>Back to Admin Dashboard</span>
       </Link>
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline-xl text-headline-xl text-on-surface">
+          <h1 className="text-xl sm:text-2xl font-bold text-on-surface">
             Customer Orders &amp; Fulfillment
           </h1>
-          <p className="font-body-sm text-body-sm text-on-surface-variant">
+          <p className="text-xs sm:text-sm text-on-surface-variant">
             Track and advance order states through the verification pipeline
           </p>
         </div>
@@ -68,7 +69,7 @@ export default function AdminOrdersPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-full border border-surface-container-high bg-surface-container-lowest px-4 py-2 font-label-md text-label-md font-bold text-on-surface shadow-[0_2px_0_#bdc8d1] focus:outline-none focus:border-primary"
+            className="rounded-full border border-surface-container-high bg-surface-container-lowest px-4 py-2 text-xs sm:text-sm font-bold text-on-surface shadow-[0_2px_0_#bdc8d1] focus:outline-none focus:border-primary"
           >
             <option value="">All Statuses</option>
             {statuses.map((s) => (
@@ -80,10 +81,11 @@ export default function AdminOrdersPage() {
 
           <button
             onClick={loadOrders}
-            className="w-10 h-10 rounded-full border border-surface-container-high bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center shadow-[0_2px_0_#bdc8d1] transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-full border border-surface-container-high bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center shadow-[0_2px_0_#bdc8d1] transition-colors cursor-pointer shrink-0"
             title="Refresh order list"
+            aria-label="Refresh order list"
           >
-            <span className="material-symbols-outlined text-[20px]">refresh</span>
+            <Icon name="refresh" size={18} />
           </button>
         </div>
       </div>

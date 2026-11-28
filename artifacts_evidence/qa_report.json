@@ -1,0 +1,61 @@
+{
+  "headerStyles": {
+    "desktopGuest": {
+      "bargainBot": {
+        "backgroundColor": "rgb(225, 168, 0)",
+        "color": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(121, 89, 0) 0px 5px 0px 0px"
+      },
+      "cartPill": {
+        "backgroundColor": "rgb(0, 102, 138)",
+        "color": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(0, 73, 101) 0px 4px 0px 0px",
+        "text": "Cart"
+      },
+      "signIn": {
+        "backgroundColor": "rgb(0, 102, 138)",
+        "color": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(0, 73, 101) 0px 4px 0px 0px",
+        "text": "Sign In"
+      },
+      "redDotPresent": false
+    },
+    "mobileGuest": {
+      "mobileBargainBot": {
+        "backgroundColor": "rgb(225, 168, 0)",
+        "color": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(121, 89, 0) 0px 5px 0px 0px"
+      },
+      "hasCartBadge": false,
+      "hasBargainBtn": true
+    },
+    "desktopLoggedIn": {
+      "cartPillText": "5 5 items ₹3,495",
+      "badgeCount": "5"
+    },
+    "mobileLoggedIn": {
+      "badgeText": "5"
+    }
+  },
+  "keyboardFocusTrap": {
+    "drawerOpenedViaKeyboard": true,
+    "drawerClosedViaEscape": true,
+    "status": "PASS"
+  },
+  "loginReturnFlow": {
+    "initialPage": "/deals",
+    "loginUrlWithNext": "http://127.0.0.1:3000/login?next=%2Fdeals",
+    "hasNextParam": true,
+    "returnedToTarget": true,
+    "finalUrl": "http://127.0.0.1:3000/deals",
+    "status": "PASS"
+  },
+  "screenshots": [
+    "C:\\Users\\kp294\\Downloads\\files\\artifacts_evidence\\desktop_header_guest.png",
+    "C:\\Users\\kp294\\Downloads\\files\\artifacts_evidence\\mobile_header_guest.png",
+    "C:\\Users\\kp294\\Downloads\\files\\artifacts_evidence\\desktop_header_loggedin.png",
+    "C:\\Users\\kp294\\Downloads\\files\\artifacts_evidence\\mobile_header_loggedin.png",
+    "C:\\Users\\kp294\\Downloads\\files\\artifacts_evidence\\megamenu_boys_fashion.png",
+    "C:\\Users\\kp294\\Downloads\\files\\artifacts_evidence\\megamenu_gear.png"
+  ]
+}

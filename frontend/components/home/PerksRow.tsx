@@ -7,9 +7,9 @@ interface PerksRowProps {
   isFixture?: boolean;
 }
 
-export const PerksRow: React.FC<PerksRowProps> = ({ isFixture = false }) => {
-  const shippingText = isFixture ? "Free above ₹499 orders" : "Free on all demo orders";
-  const returnsText = isFixture ? "7-day doorstep pickup" : "7-day demo workflow test";
+export const PerksRow: React.FC<PerksRowProps> = () => {
+  const shippingText = "Free on all demo orders";
+  const returnsText = "Demo workflow: see Terms";
 
   return (
     <section data-section="perks" className="w-full px-4 lg:px-margin-desktop py-8 border-t border-surface-container-high/40">
@@ -20,8 +20,8 @@ export const PerksRow: React.FC<PerksRowProps> = ({ isFixture = false }) => {
             <Icon name="verified_user" className="text-[22px]" />
           </div>
           <div>
-            <h4 className="font-label-md text-label-md font-bold text-on-surface">100% Baby-Safe</h4>
-            <p className="font-body-sm text-[12px] text-on-surface-variant">Safety info on every product</p>
+            <h4 className="font-label-md text-label-md font-bold text-on-surface">Safety info on every product</h4>
+            <p className="font-body-sm text-[12px] text-on-surface-variant">Material and age details on every product</p>
           </div>
         </div>
 
@@ -42,7 +42,7 @@ export const PerksRow: React.FC<PerksRowProps> = ({ isFixture = false }) => {
             <Icon name="sync_alt" className="text-[22px]" />
           </div>
           <div>
-            <h4 className="font-label-md text-label-md font-bold text-on-surface">Hassle-Free Returns</h4>
+            <h4 className="font-label-md text-label-md font-bold text-on-surface">Return policy: see Terms</h4>
             <p className="font-body-sm text-[12px] text-on-surface-variant">{returnsText}</p>
           </div>
         </div>

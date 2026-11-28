@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Icon from "@/components/Icon";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | skyB",
@@ -16,17 +17,17 @@ export default function PrivacyPage() {
         href="/"
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_2px_0_#bdc8d1] transition-all"
       >
-        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        <Icon name="arrow_back" size={18} />
         <span>Back to Store</span>
       </Link>
 
       <div className="rounded-2xl bg-surface-container-lowest p-6 sm:p-10 shadow-[0_8px_0_#c4e7ff] space-y-8 border border-surface-container-high">
         <div className="border-b border-surface-container-high pb-6 flex items-start gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-container text-on-primary shadow-[0_2px_0_#00668a] shrink-0">
-            <span className="material-symbols-outlined text-[24px]">verified_user</span>
+            <Icon name="shield" size={24} />
           </div>
           <div>
-            <h1 className="font-headline-xl text-headline-xl text-on-surface">Privacy Policy</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface">Privacy Policy</h1>
             <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
               Last updated: September 2026 · skyB Academic Field Project
             </p>
@@ -65,7 +66,7 @@ export default function PrivacyPage() {
         <section className="space-y-2">
           <h2 className="font-headline-lg text-headline-lg text-on-surface">4. Artificial Intelligence &amp; LLM Interactions</h2>
           <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-            When interacting with the AI Bargain Assistant or Safety Score generator, queries may be processed via natural language model APIs (such as Google Gemini) solely for conversational phrasing. All core business rules (including pricing bounds, minimum price floors, and certification checks) are strictly executed and enforced via deterministic Python logic on our backend servers.
+            When interacting with the AI Bargain Assistant or Safety Score generator, queries may be processed via natural language model APIs (such as Google Gemini) solely for conversational phrasing. All core business rules (including pricing bounds, minimum price floors, and safety metadata checks) are strictly executed and enforced via deterministic Python logic on our backend servers.
           </p>
         </section>
 

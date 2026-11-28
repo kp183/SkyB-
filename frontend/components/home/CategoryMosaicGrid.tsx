@@ -60,7 +60,7 @@ export const CategoryMosaicGrid: React.FC<CategoryMosaicGridProps> = ({
             Curated Baby &amp; Kids Department Stores
           </h2>
           <p className="font-body-sm text-body-sm text-on-surface-variant">
-            Tap inside any category quadrant for direct verified essentials
+            Tap inside any category quadrant for direct baby essentials
           </p>
         </div>
         <span className="font-label-sm text-label-sm text-primary font-bold">

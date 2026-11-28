@@ -18,6 +18,7 @@ from backend.dependencies import get_current_user, success_response
 from backend.services.savings_service import calculate_best_savings
 
 router = APIRouter(tags=["Checkout & Orders"])
+_processed_idempotency_keys: set[tuple[int, str]] = set()
 
 
 def serialize_order(order: Order) -> dict:
@@ -58,6 +59,16 @@ def checkout(
     cart_items = db.query(CartItem).filter(CartItem.user_id == current_user.id).all()
     if not cart_items:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cart is empty")
+
+    # Verify sufficient stock before creating pending_payment order
+    for item in cart_items:
+        if not item.product or item.product.stock_qty < item.quantity:
+            avail = item.product.stock_qty if item.product else 0
+            pname = item.product.name if item.product else f"Product #{item.product_id}"
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Insufficient stock for '{pname}' (available: {avail}, requested: {item.quantity})",
+            )
 
     # Compute subtotals
     non_bargained_subtotal = sum(
@@ -118,6 +129,14 @@ def mock_pay(
     if not order:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
 
+    if req.idempotency_key and (order.id, req.idempotency_key) in _processed_idempotency_keys and order.status == "placed":
+        return success_response({
+            "order_id": order.id,
+            "status": order.status,
+            "payment_successful": True,
+            "message": "Payment already processed for this idempotency key.",
+        })
+
     if order.status not in ["pending_payment", "payment_failed"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -135,7 +154,21 @@ def mock_pay(
             "message": "Payment simulation failed as requested. Cart preserved for retry.",
         })
 
-    # Payment successful
+    # Verify sufficient stock before decrementing
+    for item in order.items:
+        product = item.product
+        if not product or product.stock_qty < item.quantity:
+            avail = product.stock_qty if product else 0
+            pname = product.name if product else f"Product #{item.product_id}"
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Insufficient stock for '{pname}' (available: {avail}, requested: {item.quantity})",
+            )
+
+    # Decrement stock_qty and mark order placed in the same transaction
+    for item in order.items:
+        item.product.stock_qty = max(0, item.product.stock_qty - item.quantity)
+
     order.status = "placed"
 
     # Clear user's cart on payment success
@@ -143,6 +176,9 @@ def mock_pay(
 
     db.commit()
     db.refresh(order)
+    if req.idempotency_key:
+        _processed_idempotency_keys.add((order.id, req.idempotency_key))
+
     return success_response({
         "order_id": order.id,
         "status": order.status,

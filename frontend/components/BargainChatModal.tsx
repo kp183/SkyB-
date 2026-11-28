@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { api } from "@/lib/api";
+import Icon from "@/components/Icon";
 
 interface Message {
   sender: "ai" | "user";
@@ -119,10 +120,10 @@ export default function BargainChatModal({ product, onClose, onAccepted }: Barga
         <div className="flex items-center justify-between px-5 py-3.5 bg-primary-container text-on-primary-container shadow-[0_2px_0_#00668a]">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-container-lowest text-primary shadow-[0_2px_0_#00668a]">
-              <span className="material-symbols-outlined text-[20px]">smart_toy</span>
+              <Icon name="smart_toy" size={20} />
             </div>
             <div>
-              <h3 className="font-headline-md text-headline-md font-bold text-on-primary-container">
+              <h3 className="text-base sm:text-lg font-bold text-on-primary-container leading-snug">
                 SkyBot Bargain Counter
               </h3>
               <p className="font-label-sm text-label-sm text-on-primary-container/80 font-medium">
@@ -134,9 +135,9 @@ export default function BargainChatModal({ product, onClose, onAccepted }: Barga
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-surface-container-lowest/40 hover:bg-surface-container-lowest/80 text-on-primary-container flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-full bg-surface-container-lowest/40 hover:bg-surface-container-lowest/80 text-on-primary-container flex items-center justify-center transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <Icon name="close" size={20} />
           </button>
         </div>
 
@@ -152,7 +153,7 @@ export default function BargainChatModal({ product, onClose, onAccepted }: Barga
             />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-headline-md text-headline-md text-on-surface truncate">{product.name}</p>
+            <p className="text-sm font-bold text-on-surface truncate">{product.name}</p>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
               Listed Price: <span className="font-bold text-primary">₹{product.price.toFixed(2)}</span>
             </p>
@@ -162,7 +163,7 @@ export default function BargainChatModal({ product, onClose, onAccepted }: Barga
               <span className="font-label-sm text-[10px] font-bold uppercase tracking-wider text-secondary">
                 Bot Counter
               </span>
-              <p className="font-headline-lg text-headline-lg font-bold text-secondary">
+              <p className="text-base sm:text-lg font-bold text-secondary">
                 ₹{latestCounter.toFixed(2)}
               </p>
             </div>
@@ -195,18 +196,14 @@ export default function BargainChatModal({ product, onClose, onAccepted }: Barga
 
           {loading && (
             <div className="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant italic">
-              <span className="material-symbols-outlined animate-spin text-[18px] text-primary">
-                progress_activity
-              </span>
+              <Icon name="autorenew" size={18} className="animate-spin text-primary" />
               SkyBot is crunching your playful pitch...
             </div>
           )}
 
           {error && (
             <div className="flex items-center gap-2 rounded-xl bg-error-container p-3 text-on-error-container text-body-sm shadow-[0_2px_0_#ffdad6]">
-              <span className="material-symbols-outlined text-[18px] text-error shrink-0">
-                error
-              </span>
+              <Icon name="error" size={18} className="text-error shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -220,9 +217,9 @@ export default function BargainChatModal({ product, onClose, onAccepted }: Barga
             <button
               onClick={handleAcceptDeal}
               disabled={loading}
-              className="mb-3 w-full flex items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary py-3 font-headline-md text-headline-md shadow-[0_4px_0_#730425] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#730425] transition-all"
+              className="mb-3 w-full flex items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary py-3 px-4 text-sm sm:text-base font-bold shadow-[0_4px_0_#730425] hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#730425] transition-all cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[20px]">check_circle</span>
+              <Icon name="check_circle" size={18} />
               <span>Accept Deal at ₹{latestCounter.toFixed(2)} &amp; Add to Cart</span>
             </button>
           )}
@@ -236,15 +233,15 @@ export default function BargainChatModal({ product, onClose, onAccepted }: Barga
                 value={offerInput}
                 onChange={(e) => setOfferInput(e.target.value)}
                 disabled={loading || !!error}
-                className="w-full h-12 pl-4 pr-16 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary shadow-[0_2px_0_#bdc8d1]"
+                className="w-full h-12 pl-4 pr-20 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-body-md text-body-md focus:outline-none focus:border-primary shadow-[0_2px_0_#bdc8d1]"
               />
               <button
                 type="submit"
                 disabled={loading || !offerInput || !!error}
-                className="absolute right-1 px-4 py-2 rounded-full bg-primary text-on-primary font-headline-md text-headline-md shadow-[0_3px_0_#004965] hover:bg-on-primary-container disabled:opacity-50 active:translate-y-[2px] active:shadow-[0_1px_0_#004965] transition-all flex items-center gap-1"
+                className="absolute right-1 px-4 py-2 rounded-full bg-primary text-on-primary text-sm font-bold shadow-[0_3px_0_#004965] hover:bg-on-primary-container disabled:opacity-50 active:translate-y-[2px] active:shadow-[0_1px_0_#004965] transition-all flex items-center gap-1 cursor-pointer whitespace-nowrap"
               >
                 <span>Send</span>
-                <span className="material-symbols-outlined text-[16px]">send</span>
+                <Icon name="send" size={16} />
               </button>
             </form>
           ) : (

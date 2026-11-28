@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import Icon from "@/components/Icon";
 
 export default function CheckoutPage() {
   const [cart, setCart] = useState<any>(null);
@@ -22,6 +23,17 @@ export default function CheckoutPage() {
       try {
         const data = await api.getCart();
         setCart(data);
+
+        if (typeof window !== "undefined") {
+          const params = new URLSearchParams(window.location.search);
+          const oid = params.get("order_id");
+          if (oid) {
+            const existing = await api.getOrder(Number(oid));
+            if (existing) {
+              setCreatedOrder(existing);
+            }
+          }
+        }
       } catch (err: any) {
         if (err.status === 401) window.location.href = "/login";
       } finally {
@@ -33,6 +45,7 @@ export default function CheckoutPage() {
 
   const handleCreateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("[CHECKOUT] handleCreateOrder called, address len:", address.trim().length);
     if (!address.trim() || address.trim().length < 10) {
       setAddressError(
         "Please enter a complete delivery address (building, street, city, pincode, minimum 10 characters)."
@@ -45,8 +58,10 @@ export default function CheckoutPage() {
 
     try {
       const order = await api.checkout(address.trim());
+      console.log("[CHECKOUT] Order successfully created with ID:", order?.id);
       setCreatedOrder(order);
     } catch (err: any) {
+      console.error("[CHECKOUT] Checkout API error:", err);
       setError(err.message || "Failed to process checkout");
     } finally {
       setIsProcessing(false);
@@ -68,7 +83,7 @@ export default function CheckoutPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center font-body-md text-body-md text-on-surface-variant animate-pulse">
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center text-sm text-on-surface-variant animate-pulse">
         Preparing your playground checkout...
       </div>
     );
@@ -79,18 +94,18 @@ export default function CheckoutPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-12 text-center space-y-4">
         {paymentResult.payment_successful ? (
-          <div className="rounded-2xl bg-surface-container-lowest p-8 shadow-[0_8px_0_#7bd0ff] space-y-4 border-2 border-primary-container">
+          <div className="rounded-2xl bg-surface-container-lowest p-6 sm:p-8 shadow-[0_8px_0_#7bd0ff] space-y-4 border-2 border-primary-container">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-fixed text-primary shadow-[0_2px_0_#7bd0ff]">
-              <span className="material-symbols-outlined text-[36px]">check_circle</span>
+              <Icon name="check_circle" size={36} />
             </div>
-            <h2 className="font-headline-xl text-headline-xl text-on-surface">
+            <h2 className="text-xl sm:text-2xl font-bold text-on-surface">
               Order Placed Successfully!
             </h2>
-            <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
               Order #{createdOrder.id} is locked with status:{" "}
-              <strong className="text-primary">{paymentResult.status}</strong>.
+              <strong className="text-primary font-bold">{paymentResult.status}</strong>.
             </p>
-            <div className="rounded-xl bg-surface-container-low p-4 text-left font-body-sm text-body-sm space-y-1.5 text-on-surface border border-surface-container-high">
+            <div className="rounded-xl bg-surface-container-low p-4 text-left text-xs sm:text-sm space-y-1.5 text-on-surface border border-surface-container-high">
               <p>
                 <span className="font-bold">Total Paid:</span> ₹
                 {createdOrder.total_amount.toFixed(2)}
@@ -106,38 +121,48 @@ export default function CheckoutPage() {
                 {createdOrder.delivery_address}
               </p>
             </div>
-            <Link
-              href="/orders"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary py-3.5 font-headline-md text-headline-md shadow-[0_4px_0_#730425] hover:brightness-105 transition-all"
-            >
-              <span>View Order History</span>
-              <span className="material-symbols-outlined text-[18px]">history</span>
-            </Link>
+            <div className="flex flex-col gap-2 pt-2">
+              <Link
+                href={`/orders/${createdOrder.id}/confirmation`}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary py-3 px-4 font-bold text-sm sm:text-base shadow-[0_4px_0_#730425] hover:brightness-105 transition-all whitespace-nowrap"
+              >
+                <span>View Order Confirmation</span>
+                <Icon name="check_circle" size={18} className="shrink-0" />
+              </Link>
+              <Link
+                href="/orders"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-surface-container text-on-surface py-2.5 px-4 font-bold text-sm shadow-[0_2px_0_#bdc8d1] hover:bg-surface-container-high transition-all"
+              >
+                <span>Order History</span>
+                <Icon name="history" size={16} className="shrink-0" />
+              </Link>
+            </div>
           </div>
         ) : (
-          <div className="rounded-2xl bg-surface-container-lowest p-8 shadow-[0_8px_0_#fe7488] space-y-4 border-2 border-secondary-container">
+          <div className="rounded-2xl bg-surface-container-lowest p-6 sm:p-8 shadow-[0_8px_0_#fe7488] space-y-4 border-2 border-secondary-container">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-secondary-fixed text-secondary shadow-[0_2px_0_#fe7488]">
-              <span className="material-symbols-outlined text-[36px]">cancel</span>
+              <Icon name="cancel" size={36} />
             </div>
-            <h2 className="font-headline-xl text-headline-xl text-on-surface">
+            <h2 className="text-xl sm:text-2xl font-bold text-on-surface">
               Payment Simulation Failed
             </h2>
-            <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+            <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
               {paymentResult.message}
             </p>
-            <p className="font-label-sm text-[11px] text-on-surface-variant">
-              Status recorded as 'payment_failed'. Your cart items remain intact for another attempt.
+            <p className="text-[11px] text-on-surface-variant">
+              Status recorded as &apos;payment_failed&apos;. Your cart items remain intact for another attempt.
             </p>
             <div className="flex gap-3 pt-2">
               <button
+                id="mock-pay-retry-btn"
                 onClick={() => setPaymentResult(null)}
-                className="flex-1 rounded-full bg-primary text-on-primary py-3 font-headline-md text-headline-md shadow-[0_3px_0_#004965] hover:bg-on-primary-container cursor-pointer"
+                className="flex-1 rounded-full bg-primary text-on-primary py-2.5 px-4 font-bold text-sm shadow-[0_3px_0_#004965] hover:bg-on-primary-container cursor-pointer transition-all"
               >
                 Retry Simulation
               </button>
               <Link
                 href="/cart"
-                className="flex-1 rounded-full bg-surface-container text-on-surface py-3 font-headline-md text-headline-md shadow-[0_2px_0_#bdc8d1] hover:bg-surface-container-high text-center"
+                className="flex-1 rounded-full bg-surface-container text-on-surface py-2.5 px-4 font-bold text-sm shadow-[0_2px_0_#bdc8d1] hover:bg-surface-container-high text-center transition-all"
               >
                 Return to Cart
               </Link>
@@ -152,44 +177,44 @@ export default function CheckoutPage() {
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
       <Link
         href="/cart"
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_2px_0_#bdc8d1] transition-all"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container text-xs sm:text-sm font-bold shadow-[0_2px_0_#bdc8d1] transition-all"
       >
-        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        <Icon name="arrow_back" size={16} />
         <span>Back to Cart</span>
       </Link>
 
-      <h1 className="font-headline-xl text-headline-xl text-on-surface flex items-center gap-2">
-        <span className="material-symbols-outlined text-primary text-[32px]">
-          shopping_cart_checkout
-        </span>
+      <h1 className="text-xl sm:text-2xl font-bold text-on-surface flex items-center gap-2">
+        <Icon name="shopping_cart_checkout" className="text-primary shrink-0" size={28} />
         <span>Checkout &amp; Payment Sandbox</span>
       </h1>
 
       {error && (
-        <div className="rounded-xl bg-error-container p-3.5 text-on-error-container font-body-sm text-body-sm shadow-[0_2px_0_#ffdad6] flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px]">error</span>
+        <div className="rounded-xl bg-error-container p-3.5 text-on-error-container text-xs sm:text-sm shadow-[0_2px_0_#ffdad6] flex items-center gap-2">
+          <Icon name="error" size={18} className="shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
         {/* Delivery Form */}
         <div className="lg:col-span-2 space-y-6">
           {!createdOrder ? (
             <form
               onSubmit={handleCreateOrder}
+              noValidate
               className="rounded-2xl bg-surface-container-lowest p-4 sm:p-6 shadow-[0_8px_0_#bdc8d1] space-y-4"
             >
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary">
-                  <span className="material-symbols-outlined text-[18px]">location_on</span>
+                <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+                  <Icon name="location_on" size={18} />
                 </div>
-                <h2 className="font-headline-lg text-lg sm:text-headline-lg text-on-surface">
+                <h2 className="text-base sm:text-lg font-bold text-on-surface">
                   1. Delivery Address
                 </h2>
               </div>
               <div>
                 <textarea
+                  id="checkout-address-input"
                   rows={3}
                   value={address}
                   onChange={(e) => {
@@ -197,27 +222,27 @@ export default function CheckoutPage() {
                     if (addressError) setAddressError(null);
                   }}
                   placeholder="Enter full shipping address (flat/house, street, locality, city, pincode)..."
-                  required
-                  className={`w-full rounded-xl border p-3 font-body-md text-body-md text-on-surface focus:outline-none ${
+                  className={`w-full rounded-xl border p-3 text-xs sm:text-sm text-on-surface focus:outline-none ${
                     addressError
                       ? "border-secondary bg-secondary-fixed/20"
                       : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
                   }`}
                 />
                 {addressError && (
-                  <p className="mt-1 font-label-sm text-[11px] text-secondary font-bold">
+                  <p className="mt-1 text-[11px] text-secondary font-bold">
                     {addressError}
                   </p>
                 )}
               </div>
 
               <button
+                id="checkout-submit-btn"
                 type="submit"
                 disabled={isProcessing}
-                className="w-full rounded-full bg-primary text-on-primary py-3.5 font-headline-md text-sm sm:text-headline-md shadow-[0_4px_0_#004965] hover:bg-on-primary-container active:translate-y-[2px] active:shadow-[0_1px_0_#004965] transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full rounded-full bg-primary text-on-primary py-3 px-4 font-bold text-sm sm:text-base shadow-[0_4px_0_#004965] hover:bg-on-primary-container active:translate-y-[2px] active:shadow-[0_1px_0_#004965] transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <span>{isProcessing ? "Processing..." : "Proceed to Payment Simulation"}</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <Icon name="arrow_forward" size={18} className="shrink-0" />
               </button>
             </form>
           ) : (
@@ -225,27 +250,28 @@ export default function CheckoutPage() {
             <div className="rounded-2xl bg-surface-container-lowest p-4 sm:p-6 shadow-[0_8px_0_#c4e7ff] space-y-5 border-2 border-primary-container">
               <div className="flex items-center justify-between border-b border-surface-container-high pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary">
-                    <span className="material-symbols-outlined text-[18px]">credit_card</span>
+                  <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+                    <Icon name="credit_card" size={18} />
                   </div>
-                  <h2 className="font-headline-lg text-headline-lg text-on-surface">
+                  <h2 className="text-base sm:text-lg font-bold text-on-surface">
                     2. Mock Payment Simulator
                   </h2>
                 </div>
-                <span className="font-label-sm text-[11px] font-bold rounded-full bg-primary-fixed text-on-primary-fixed px-3 py-1 shadow-[0_1px_0_#7bd0ff]">
+                <span className="text-[11px] font-bold rounded-full bg-primary-fixed text-on-primary-fixed px-3 py-1 shadow-[0_1px_0_#7bd0ff]">
                   Academic Sandbox
                 </span>
               </div>
 
-              <p className="font-body-md text-body-md text-on-surface-variant">
+              <p className="text-xs sm:text-sm text-on-surface-variant">
                 Order #{createdOrder.id} is initialized with status:{" "}
                 <strong className="text-secondary font-bold">{createdOrder.status}</strong>.
               </p>
 
               {/* Simulation Toggle */}
               <div className="rounded-xl border border-surface-container-high bg-surface-container-low p-4 space-y-2">
-                <label className="flex items-center gap-2.5 font-headline-md text-headline-md text-on-surface cursor-pointer">
+                <label className="flex items-center gap-2.5 font-bold text-sm text-on-surface cursor-pointer">
                   <input
+                    id="simulate-failure-checkbox"
                     type="checkbox"
                     checked={simulateFailure}
                     onChange={(e) => setSimulateFailure(e.target.checked)}
@@ -253,9 +279,9 @@ export default function CheckoutPage() {
                   />
                   <span>Simulate Payment Failure (Evaluation Demo Control)</span>
                 </label>
-                <p className="font-body-sm text-body-sm text-on-surface-variant pl-7 leading-relaxed">
+                <p className="text-xs text-on-surface-variant pl-7 leading-relaxed">
                   Check this box to test the payment rejection branch: the order transitions to{" "}
-                  <code className="bg-surface-container-lowest px-1.5 py-0.5 rounded-full border border-surface-container-high font-bold">
+                  <code className="bg-surface-container-lowest px-1.5 py-0.5 rounded-full border border-surface-container-high font-bold text-[11px]">
                     payment_failed
                   </code>{" "}
                   and your cart remains untouched.
@@ -263,17 +289,20 @@ export default function CheckoutPage() {
               </div>
 
               <button
+                id="mock-pay-btn"
                 onClick={handleExecuteMockPay}
                 disabled={isProcessing}
-                className={`w-full rounded-full py-3.5 font-headline-md text-headline-md text-white transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                className={`w-full rounded-full py-3 px-4 font-bold text-sm sm:text-base text-white transition-all cursor-pointer flex items-center justify-center gap-2 ${
                   simulateFailure
                     ? "bg-secondary shadow-[0_4px_0_#730425] hover:brightness-105"
                     : "bg-secondary-container text-on-secondary shadow-[0_4px_0_#730425] hover:brightness-105"
                 }`}
               >
-                <span className="material-symbols-outlined text-[20px]">
-                  {simulateFailure ? "error" : "check_circle"}
-                </span>
+                <Icon
+                  name={simulateFailure ? "error" : "check_circle"}
+                  size={18}
+                  className="shrink-0"
+                />
                 <span>
                   {isProcessing
                     ? "Simulating Transaction..."
@@ -287,13 +316,13 @@ export default function CheckoutPage() {
         </div>
 
         {/* Order Summary Sidebar */}
-        <div className="rounded-2xl bg-surface-container-lowest p-6 shadow-[0_8px_0_#ffdadc] h-fit space-y-4">
-          <h3 className="font-headline-lg text-headline-lg text-on-surface">
+        <div className="rounded-2xl bg-surface-container-lowest p-5 sm:p-6 shadow-[0_8px_0_#ffdadc] h-fit space-y-4">
+          <h3 className="text-base sm:text-lg font-bold text-on-surface">
             Payment Breakdown
           </h3>
 
           {createdOrder ? (
-            <div className="space-y-2.5 font-body-sm text-body-sm">
+            <div className="space-y-2.5 text-xs sm:text-sm">
               <div className="flex justify-between text-on-surface-variant">
                 <span>Items Subtotal:</span>
                 <span className="font-bold text-on-surface">
@@ -303,19 +332,19 @@ export default function CheckoutPage() {
               {createdOrder.discount_applied > 0 && (
                 <div className="flex justify-between text-primary font-bold">
                   <span className="flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[16px]">sell</span>
+                    <Icon name="sell" size={14} className="shrink-0" />
                     Coupon Discount:
                   </span>
                   <span>-₹{createdOrder.discount_applied.toFixed(2)}</span>
                 </div>
               )}
-              <div className="border-t border-surface-container-high pt-2 flex justify-between font-headline-xl text-headline-xl font-bold text-on-surface">
-                <span>Final Payable:</span>
-                <span className="text-primary">₹{createdOrder.total_amount.toFixed(2)}</span>
+              <div className="border-t border-surface-container-high pt-2 flex items-baseline justify-between font-bold text-on-surface">
+                <span className="text-sm sm:text-base">Final Payable:</span>
+                <span className="text-lg sm:text-xl text-primary font-extrabold">₹{createdOrder.total_amount.toFixed(2)}</span>
               </div>
             </div>
           ) : (
-            <div className="space-y-2.5 font-body-sm text-body-sm">
+            <div className="space-y-2.5 text-xs sm:text-sm">
               <div className="flex justify-between text-on-surface-variant">
                 <span>Cart Subtotal:</span>
                 <span className="font-bold text-on-surface">
@@ -326,16 +355,16 @@ export default function CheckoutPage() {
                 <span>Coupon Savings:</span>
                 <span className="italic">Calculated on confirmation</span>
               </div>
-              <div className="border-t border-surface-container-high pt-2 flex justify-between font-headline-xl text-headline-xl font-bold text-on-surface">
-                <span>Estimated Total:</span>
-                <span className="text-primary">₹{cart?.total_amount?.toFixed(2)}</span>
+              <div className="border-t border-surface-container-high pt-2 flex items-baseline justify-between font-bold text-on-surface">
+                <span className="text-sm sm:text-base">Estimated Total:</span>
+                <span className="text-lg sm:text-xl text-primary font-extrabold">₹{cart?.total_amount?.toFixed(2)}</span>
               </div>
             </div>
           )}
 
-          <div className="rounded-xl bg-surface-container-low border border-surface-container-high p-4 text-[12px] text-on-surface-variant space-y-1">
+          <div className="rounded-xl bg-surface-container-low border border-surface-container-high p-3 sm:p-4 text-[12px] text-on-surface-variant space-y-1">
             <p className="font-bold flex items-center gap-1.5 text-on-surface">
-              <span className="material-symbols-outlined text-primary text-[18px]">school</span>
+              <Icon name="school" size={16} className="text-primary shrink-0" />
               Academic Evaluation Sandbox
             </p>
             <p className="text-[11px] leading-relaxed">

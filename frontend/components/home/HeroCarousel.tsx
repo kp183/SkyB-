@@ -110,7 +110,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ isFixture = false })
                   sizes="(max-width: 1024px) 100vw, 42vw"
                 />
                 <div className="absolute bottom-3 left-3 bg-surface-container-lowest/95 backdrop-blur px-3 py-1.5 rounded-full flex items-center gap-2 shadow-[0_2px_0_#d8e3fb]">
-                  <Icon name="verified" className="text-primary text-[18px]" />
+                  <Icon name="check_circle" className="text-primary text-[18px]" />
                   <span className="font-label-sm text-label-sm text-on-surface font-bold">
                     Safety info on every product
                   </span>
@@ -135,9 +135,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ isFixture = false })
                 </span>
               </h2>
               <p className="font-body-md text-body-md text-on-surface-variant">
-                {isFixture
-                  ? "From delicate umbilical cords and first crawlers to curious school beginners (0–8+ years), every stage receives vetted gear, safe materials, and verified sizes."
-                  : "From newborns and first crawlers to curious school beginners (0–8+ years), every stage receives curated gear, safe materials, and standard sizes."}
+                From newborns and first crawlers to curious school beginners (0–8+ years), every stage receives curated gear, safe materials, and standard sizes.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
@@ -175,19 +173,17 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ isFixture = false })
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary text-on-secondary shadow-[0_2px_0_#720525]">
                 <Icon name="bolt" className="text-[18px]" />
                 <span className="font-label-sm text-label-sm uppercase tracking-wider font-extrabold">
-                  {isFixture ? "Flash Savings in ₹ INR" : "Special Savings in ₹ INR"}
+                  {isFixture ? "Special Offers in ₹ INR" : "Special Savings in ₹ INR"}
                 </span>
               </div>
               <h2 className="font-headline-lg lg:font-display-lg text-headline-lg lg:text-display-lg text-on-surface font-extrabold tracking-tight">
-                {isFixture ? "Deals of the Day: " : "Top Deals: "}
+                Top Deals:{" "}
                 <span className="text-secondary underline decoration-secondary-fixed-dim decoration-4 underline-offset-4">
-                  {isFixture ? "Save up to 45%" : "Curated Catalog Offers"}
+                  Curated Catalog Offers
                 </span>
               </h2>
               <p className="font-body-md text-body-md text-on-surface-variant">
-                {isFixture
-                  ? "Everyday family replenishment essentials at direct parent-friendly prices. No hidden charges, verified brand warranties, and instant bot negotiation ready."
-                  : "Everyday family replenishment essentials at direct parent-friendly prices. No hidden charges and instant bot negotiation ready."}
+                Everyday family replenishment essentials at direct parent-friendly prices. No hidden charges and instant bot negotiation ready.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
@@ -195,38 +191,26 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ isFixture = false })
                   className="px-6 py-3 rounded-full bg-secondary text-on-secondary font-label-md text-label-md font-bold shadow-[0_4px_0_#720525] active:translate-y-1 active:shadow-[0_1px_0_#720525] transition-all flex items-center gap-2"
                   data-path="deals"
                 >
-                  <span>{isFixture ? "Grab Lightning Deals" : "Explore Top Deals"}</span>
+                  <span>Explore Top Deals</span>
                   <Icon name="local_mall" className="text-[18px]" />
                 </Link>
-                {isFixture ? (
-                  <>
-                    <div className="px-3 py-2 rounded-full bg-surface-container-lowest text-secondary font-label-sm text-label-sm font-bold flex items-center gap-1 shadow-[0_2px_0_#d8e3fb]">
-                      <Icon name="timer" className="text-[16px]" />
-                      <span>Ends Midnight</span>
-                    </div>
-                    <span className="px-3 py-2 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">
-                      Flat 45% Off Consumables
-                    </span>
-                  </>
-                ) : (
-                  <div className="px-4 py-2.5 rounded-full bg-surface-container-lowest text-secondary font-label-sm text-label-sm font-extrabold flex items-center gap-1.5 shadow-[0_2px_0_#d8e3fb]">
-                    <Icon name="savings" className="text-[16px]" />
-                    <span>15%+ Catalog Savings</span>
-                  </div>
-                )}
+                <div className="px-4 py-2.5 rounded-full bg-surface-container-lowest text-secondary font-label-sm text-label-sm font-extrabold flex items-center gap-1.5 shadow-[0_2px_0_#d8e3fb]">
+                  <Icon name="savings" className="text-[16px]" />
+                  <span>15%+ Catalog Savings</span>
+                </div>
               </div>
             </div>
             <div className="relative w-full lg:w-5/12 mt-8 lg:mt-0 flex items-center justify-center">
               <div className="relative w-full max-w-md h-64 sm:h-80 rounded-xl overflow-hidden shadow-[0_8px_0_#d8e3fb] bg-surface-container-lowest">
                 <Image
                   src="/stitch-v2/img_03f1eef913.png"
-                  alt="Daily care essentials flatlay"
+                  alt="Baby care essentials flatlay"
                   fill
                   className="w-full h-full object-cover"
                   sizes="(max-width: 1024px) 100vw, 42vw"
                 />
                 <div className="absolute bottom-3 right-3 bg-primary text-on-primary px-3 py-1 rounded-full font-label-sm text-label-sm font-bold">
-                  {isFixture ? "100% Non-Toxic" : "Top Catalog Savings"}
+                  Safety Info on Every Product
                 </div>
               </div>
             </div>

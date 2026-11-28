@@ -10,14 +10,14 @@ export const FIXTURE_DATA = {
     },
     {
       "title": "Shop by Age: Calibrated Milestones",
-      "subtitle": "From delicate umbilical cords and first crawlers to curious school beginners (0–8+ years), every stage receives vetted gear, safe materials, and verified sizes.",
+      "subtitle": "From newborns and first crawlers to curious school beginners (0–8+ years), every stage receives curated gear, safe materials, and standard sizes.",
       "badge": "Developmental Stages",
       "img": "/stitch-v2/img_e1498c7b0b.png",
       "chip": "Milestone Matched"
     },
     {
       "title": "Deals of the Day: Save up to 45%",
-      "subtitle": "Everyday family replenishment essentials at direct parent-friendly prices. No hidden charges, verified brand warranties, and instant bot negotiation ready.",
+      "subtitle": "Everyday family replenishment essentials at direct parent-friendly prices. No hidden charges, brand warranties, and instant bot negotiation ready.",
       "badge": "Flash Savings in ₹ INR",
       "img": "/stitch-v2/img_03f1eef913.png",
       "chip": "bolt\nFlash Savings in ₹ INR"
@@ -160,7 +160,7 @@ export const FIXTURE_DATA = {
     },
     {
       "title": "Feeding & Nursing",
-      "subtitle": "100% food grade & BPA-free",
+      "subtitle": "Food-grade & BPA-free",
       "linkText": "Shop Feeding chevron_right",
       "linkPath": "feeding",
       "items": [
@@ -188,7 +188,7 @@ export const FIXTURE_DATA = {
     },
     {
       "title": "Bath & Skincare",
-      "subtitle": "Tear-free & paediatrician approved",
+      "subtitle": "Tear-free & gentle formula",
       "linkText": "Shop Bath & Body chevron_right",
       "linkPath": "bath-skincare",
       "items": [
@@ -244,7 +244,7 @@ export const FIXTURE_DATA = {
     },
     {
       "title": "Baby Gear & Mobility",
-      "subtitle": "Safe certified travel & strolls",
+      "subtitle": "Safe travel & strolls",
       "linkText": "Shop Travel Gear chevron_right",
       "linkPath": "gear",
       "items": [
@@ -302,7 +302,7 @@ export const FIXTURE_DATA = {
   "bestsellers": [
     {
       "img": "/stitch-v2/img_4162031b0c.png",
-      "badge": "100% Cotton",
+      "badge": "Pure Cotton",
       "rating": "4.8",
       "spec": "• Organic Combed Fabric",
       "title": "Organic Combed Cotton Kimono Romper (Pack of 2)",
@@ -332,7 +332,7 @@ export const FIXTURE_DATA = {
     },
     {
       "img": "/stitch-v2/img_91532c4f44.png",
-      "badge": "EN71 Tested",
+      "badge": "Non-Toxic",
       "rating": "4.9",
       "spec": "• Montessori Sensory",
       "title": "Beechwood Rainbow Arch Stacking Sensory Puzzle",
@@ -364,7 +364,7 @@ export const FIXTURE_DATA = {
     },
     {
       "img": "/stitch-v2/img_d748ce0ff1.png",
-      "badge": "100% Muslin",
+      "badge": "Pure Muslin",
       "rating": "4.9",
       "spec": "• Ultra Soft",
       "title": "Double Layer Bamboo Muslin Washcloths (Pack of 4)",
@@ -406,7 +406,7 @@ export const FIXTURE_DATA = {
     },
     {
       "img": "/stitch-v2/img_5ce934b5a0.png",
-      "badge": "100% Cotton",
+      "badge": "Pure Cotton",
       "rating": "4.8",
       "spec": "• Thermal Warmth",
       "title": "Soft Organic Cotton Newborn Knot Caps (Pack of 3)",
@@ -449,7 +449,7 @@ export const FIXTURE_DATA = {
     },
     {
       "img": "/stitch-v2/img_c5175ee9a7.png",
-      "badge": "100% Non-Toxic Beechwood",
+      "badge": "Non-Toxic Beechwood",
       "rating": "4.8",
       "spec": "• Organic Olive Oil Finish",
       "title": "Smooth Handcrafted Beechwood Teether Rings",
@@ -460,11 +460,11 @@ export const FIXTURE_DATA = {
     },
     {
       "img": "/stitch-v2/img_e73950ae93.png",
-      "badge": "Age-Appropriate Tested",
+      "badge": "Age-Appropriate Design",
       "rating": "4.9",
       "spec": "• Choke-Hazard Proof",
       "title": "Chunky Magnetic Jungle Animal Train",
-      "desc": "Certified for toddlers under 3, sealed internal magnets.",
+      "desc": "Designed for toddlers under 3, sealed internal magnets.",
       "price": "₹699",
       "mrp": "₹999",
       "discount": "30% Off"
@@ -473,9 +473,9 @@ export const FIXTURE_DATA = {
       "img": "/stitch-v2/img_df1bbca5a7.png",
       "badge": "Safe for Sensitive Gums",
       "rating": "4.8",
-      "spec": "• Paediatric Tested",
+      "spec": "• Gentle Formula",
       "title": "Organic Chamomile Gum Soothing Massage Gel",
-      "desc": "100% natural herbs, safe if swallowed, no numbing benzocaine.",
+      "desc": "Natural herbs, safe if swallowed, no numbing benzocaine.",
       "price": "₹279",
       "mrp": "₹399",
       "discount": "30% Off"

@@ -62,7 +62,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
           icon="hotel_class"
           iconBg="bg-primary-fixed text-primary"
           title="Bestselling Family Essentials"
-          subtitle="Top-rated daily baby gear based on actual parent checkouts"
+          subtitle="Top-rated baby gear based on actual parent checkouts"
           tagText="Parent Choice"
           tagClass="bg-primary text-on-primary font-label-sm text-[11px] font-extrabold"
           viewAllHref="/catalog?sort=popular"
@@ -100,7 +100,7 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
         icon="currency_rupee"
         iconBg="bg-primary text-on-primary font-headline-sm font-bold"
         title="Under ₹499 Pocket-Friendly Store"
-        subtitle="Daily replenishables, small sensory toys, and essentials under ₹499"
+        subtitle="Small sensory toys and essentials under ₹499"
         tagText="Pocket Value"
         tagClass="bg-primary-fixed text-primary font-label-sm text-[11px] font-extrabold"
         viewAllHref="/deals?max_price=499"
@@ -120,15 +120,15 @@ export const DesktopHome: React.FC<DesktopHomeProps> = ({
         growsWithItems={growsWithItems}
       />
 
-      {/* 9. SAFETY-FIRST PICKS (Strict Compliance Badges) */}
+      {/* 9. SAFETY-FIRST PICKS (Strict Quality Badges) */}
       <ProductRow
         id="safety-grid"
         dataSection="safety-picks"
-        icon="verified_user"
+        icon="shield"
         iconBg="bg-primary-fixed text-primary"
-        title="Safety-First Certified Picks"
-        subtitle="Every item complies with Bureau of Indian Standards (BIS) & international testing"
-        tagText="BIS Compliant"
+        title="Safety-First Curated Picks"
+        subtitle="Material, age suitability, and safety details on every product"
+        tagText="Safety Details"
         tagClass="bg-primary text-on-primary font-label-sm text-[11px] font-extrabold"
         viewAllHref="/catalog"
         isGrid={true}

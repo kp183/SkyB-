@@ -13,6 +13,7 @@ import {
   PRICE_BANDS,
   COLLECTIONS,
   CategoryConfig,
+  CATEGORY_PRICE_COUNTS,
 } from "@/config/navigation";
 import { api, getToken, getCurrentStoredUser, removeToken } from "@/lib/api";
 
@@ -28,6 +29,8 @@ export default function Navbar() {
   // Auth & user state
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
 
   // Cart & Wishlist counters (real data from API, guests see 0/no count)
   const [cartCount, setCartCount] = useState<number>(0);
@@ -102,6 +105,7 @@ export default function Navbar() {
     window.addEventListener("cart-updated", handleCartUpdated);
     window.addEventListener("wishlist-updated", handleWishlistUpdated);
     window.addEventListener("auth-changed", handleAuthChange);
+    window.addEventListener("skyb_auth_change", handleAuthChange);
 
     // Load saved pincode
     const savedPin = localStorage.getItem("skyb_pincode");
@@ -113,23 +117,51 @@ export default function Navbar() {
       window.removeEventListener("cart-updated", handleCartUpdated);
       window.removeEventListener("wishlist-updated", handleWishlistUpdated);
       window.removeEventListener("auth-changed", handleAuthChange);
+      window.removeEventListener("skyb_auth_change", handleAuthChange);
     };
   }, [loadUserData]);
 
-  // Route change closes mega-menu, drawer, mobile search
+  // Route change closes mega-menu, drawer, mobile search, profile dropdown
   useEffect(() => {
     setActiveMenuTab(null);
     setIsDrawerOpen(false);
     setIsMobileSearchOpen(false);
+    setIsProfileDropdownOpen(false);
   }, [pathname]);
 
-  // Keyboard accessibility: Escape key closes mega menu
+  // Click-outside listener for profile dropdown
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        profileDropdownRef.current &&
+        !profileDropdownRef.current.contains(e.target as Node)
+      ) {
+        setIsProfileDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleLogout = () => {
+    setIsProfileDropdownOpen(false);
+    removeToken();
+    setIsLoggedIn(false);
+    setUser(null);
+    setCartCount(0);
+    setCartSubtotal(0);
+    setWishlistCount(0);
+    router.push("/login");
+  };
+
+  // Keyboard accessibility: Escape key closes mega menu and profile menu
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActiveMenuTab(null);
         setIsPincodeModalOpen(false);
         setIsMobileSearchOpen(false);
+        setIsProfileDropdownOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -192,6 +224,10 @@ export default function Navbar() {
   const activeCategory: CategoryConfig | undefined = CATEGORIES.find(
     (c) => c.slug === activeMenuTab
   );
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
 
   // Dynamic price band count caching (queried at runtime from API)
   const [priceBandCounts, setPriceBandCounts] = useState<Record<string, number>>({});
@@ -272,7 +308,7 @@ export default function Navbar() {
                   openSkyBot();
                 }}
                 aria-label="Open Bargain Bot"
-                className="w-8 h-8 rounded-full bg-[#e1a800] text-white flex items-center justify-center shadow-[0_3px_0_#795900] active:translate-y-0.5 transition-all cursor-pointer select-none"
+                className="w-8 h-8 rounded-full bg-[#e1a800] text-white flex items-center justify-center shadow-[0_5px_0_#795900] active:translate-y-0.5 transition-all cursor-pointer select-none"
                 id="mobile-bargain-bot-btn"
               >
                 <Icon name="smart_toy" className="w-4 h-4 text-white" />
@@ -299,13 +335,15 @@ export default function Navbar() {
 
               {/* Account Avatar */}
               {isLoggedIn ? (
-                <Link
-                  href="/account/child"
-                  className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-[0_2px_0_#004965]"
-                  title="Account & Child Profile"
+                <button
+                  type="button"
+                  onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                  className="w-8 h-8 rounded-full bg-[#00668a] text-white flex items-center justify-center shadow-[0_2px_0_#004965] font-bold text-xs"
+                  title="Account Menu"
+                  id="mobile-profile-btn"
                 >
-                  <Icon name="person" className="w-4 h-4" />
-                </Link>
+                  {user?.name ? user.name[0].toUpperCase() : <Icon name="person" className="w-4 h-4 text-white" />}
+                </button>
               ) : (
                 <Link
                   href={`/login?next=${encodeURIComponent(pathname || "/")}`}
@@ -482,6 +520,7 @@ export default function Navbar() {
 
               {/* Cart Button: #00668a, WHITE text, shadow 0 4px 0 #004965 */}
               <Link
+                id="desktop-cart-pill"
                 href="/cart"
                 onClick={(e) => handleAuthAction(e, "/cart")}
                 aria-label="Shopping Cart"
@@ -514,28 +553,101 @@ export default function Navbar() {
 
               {/* Account Dropdown / Sign In Button: #00668a, white text, shadow 0 4px 0 #004965 */}
               {isLoggedIn ? (
-                <div className="flex items-center gap-2 pl-1">
-                  <Link
-                    href="/account/child"
-                    className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-[0_2px_0_#004965]"
-                    title="Account & Child Profile"
+                <div className="flex items-center gap-2 pl-1 relative" ref={profileDropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-surface-container-high transition-all text-left shadow-sm active:translate-y-0.5 cursor-pointer"
+                    id="user-profile-menu-btn"
+                    aria-label="User profile and account menu"
                   >
-                    <Icon name="person" className="w-4 h-4" />
-                  </Link>
-                  <div className="hidden xl:flex flex-col text-left leading-tight">
-                    <span className="font-label-sm text-[11px] text-on-surface font-bold truncate max-w-[100px]">
-                      {user?.name || "Account"}
-                    </span>
-                    <Link
-                      href="/account/child"
-                      className="font-label-sm text-[10px] text-primary hover:underline font-semibold"
-                    >
-                      Child profile
-                    </Link>
-                  </div>
+                    <div className="w-7 h-7 rounded-full bg-[#00668a] flex items-center justify-center text-white font-bold shadow-[0_2px_0_#004965] text-xs">
+                      {user?.name ? user.name[0].toUpperCase() : <Icon name="person" className="w-4 h-4 text-white" />}
+                    </div>
+                    <div className="hidden xl:flex flex-col text-left leading-tight">
+                      <span className="font-label-sm text-[12px] text-on-surface font-bold truncate max-w-[110px]">
+                        {user?.name || "Priya Sharma"}
+                      </span>
+                      <span className="font-label-sm text-[9px] uppercase tracking-wider text-primary font-extrabold">
+                        {user?.role === "admin" ? "Admin" : "Customer"}
+                      </span>
+                    </div>
+                    <Icon name="expand_more" className="w-4 h-4 text-outline" />
+                  </button>
+
+                  {/* Profile Dropdown Menu */}
+                  {isProfileDropdownOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-surface-container-lowest p-3 shadow-[0_8px_24px_rgba(0,102,138,0.15)] border border-surface-container z-50 flex flex-col gap-2">
+                      <div className="p-2.5 bg-surface-container-low rounded-xl flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-full bg-[#00668a] flex items-center justify-center text-white font-bold shadow-[0_2px_0_#004965] text-sm shrink-0">
+                          {user?.name ? user.name[0].toUpperCase() : "U"}
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-label-md text-[13px] text-on-surface font-bold truncate">
+                            {user?.name || "Priya Sharma"}
+                          </span>
+                          <span className="font-body-sm text-[11px] text-on-surface-variant truncate">
+                            {user?.email || "parent@skyb.com"}
+                          </span>
+                          <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider w-fit bg-primary-fixed text-primary">
+                            {user?.role === "admin" ? "Store Administrator" : "Customer Account"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-1 pt-1">
+                        <Link
+                          href="/account"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-on-surface hover:bg-surface-container text-xs font-bold transition-colors"
+                        >
+                          <Icon name="person" size={16} className="text-primary" />
+                          <span>My Profile</span>
+                        </Link>
+                        <Link
+                          href="/orders"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-on-surface hover:bg-surface-container text-xs font-bold transition-colors"
+                        >
+                          <Icon name="inventory_2" size={16} className="text-primary" />
+                          <span>My Orders</span>
+                        </Link>
+                        <Link
+                          href="/account/child"
+                          onClick={() => setIsProfileDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-on-surface hover:bg-surface-container text-xs font-bold transition-colors"
+                        >
+                          <Icon name="family_restroom" size={16} className="text-primary" />
+                          <span>Child Profile</span>
+                        </Link>
+                        {user?.role === "admin" && (
+                          <Link
+                            href="/admin"
+                            onClick={() => setIsProfileDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-primary-fixed/30 text-primary hover:bg-primary-fixed/50 text-xs font-bold transition-colors border border-primary/20"
+                          >
+                            <Icon name="dashboard" size={16} className="text-primary" />
+                            <span>Admin Dashboard</span>
+                          </Link>
+                        )}
+                      </div>
+
+                      <div className="pt-2 border-t border-surface-container">
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#fe7488] text-white font-label-md text-xs font-bold shadow-[0_3px_0_#730425] active:translate-y-0.5 hover:brightness-105 transition-all cursor-pointer"
+                        >
+                          <Icon name="logout" size={16} className="text-white" />
+                          <span>Logout</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <Link
+                  id="desktop-signin-btn"
                   href={`/login?next=${encodeURIComponent(pathname || "/")}`}
                   className="px-4 py-1.5 rounded-full bg-[#00668a] text-white font-label-md text-[13px] font-bold shadow-[0_4px_0_#004965] hover:brightness-105 active:translate-y-0.5 transition-all"
                 >
@@ -700,10 +812,11 @@ export default function Navbar() {
                     </h4>
                     <div className="flex flex-wrap gap-1.5">
                       {PRICE_BANDS.filter((pb) => {
-                        const targetCat = activeCategory ? activeCategory.slug : "all";
-                        const count = priceBandCounts[`${targetCat}_${pb.maxPrice}`];
-                        // If count is resolved to 0, hide chip. Otherwise show it.
-                        return count === undefined || count > 0;
+                        if (activeCategory) {
+                          const count = CATEGORY_PRICE_COUNTS[activeCategory.slug]?.[pb.maxPrice];
+                          return count !== undefined ? count > 0 : true;
+                        }
+                        return true;
                       }).map((pb) => {
                         const targetCat = activeCategory ? activeCategory.slug : "all";
                         return (
@@ -725,25 +838,41 @@ export default function Navbar() {
                       Curated Collections
                     </h4>
                     <div className="space-y-1.5">
-                      {COLLECTIONS.map((col) => (
-                        <Link
-                          key={col.slug}
-                          href={col.href}
-                          className="flex items-center gap-2 p-2 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors shadow-[0_2px_0_#dee8ff]"
-                        >
-                          <div className="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
-                            <Icon name={col.icon} className="w-3.5 h-3.5" />
-                          </div>
-                          <div>
-                            <div className="font-label-sm text-[12px] font-bold text-on-surface">
-                              {col.label}
+                      {COLLECTIONS.filter((col) => {
+                        if (col.slug === "combos" && activeCategory) {
+                          return activeCategory.subcategories.includes("Combo Packs");
+                        }
+                        return true;
+                      }).map((col) => {
+                        const href = activeCategory
+                          ? col.slug === "combos"
+                            ? `/category/${activeCategory.slug}?subcategory=Combo+Packs`
+                            : col.slug === "bestsellers"
+                            ? `/category/${activeCategory.slug}?sort=popular`
+                            : col.slug === "new-arrivals"
+                            ? `/category/${activeCategory.slug}?sort=newest`
+                            : `/category/${activeCategory.slug}`
+                          : col.href;
+                        return (
+                          <Link
+                            key={col.slug}
+                            href={href}
+                            className="flex items-center gap-2 p-2 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors shadow-[0_2px_0_#dee8ff]"
+                          >
+                            <div className="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+                              <Icon name={col.icon} className="w-3.5 h-3.5" />
                             </div>
-                            <div className="font-body-sm text-[10px] text-outline">
-                              {col.description}
+                            <div>
+                              <div className="font-label-sm text-[12px] font-bold text-on-surface">
+                                {col.label}
+                              </div>
+                              <div className="font-body-sm text-[10px] text-outline">
+                                {col.description}
+                              </div>
                             </div>
-                          </div>
-                        </Link>
-                      ))}
+                          </Link>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>

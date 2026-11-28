@@ -7,7 +7,7 @@
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "http://localhost:8000";
+  "http://127.0.0.1:8000";
 
 export class ApiError extends Error {
   constructor(public message: string, public status: number = 400) {
@@ -26,6 +26,7 @@ export function getToken(): string | null {
 export function setToken(token: string): void {
   if (typeof window !== "undefined") {
     localStorage.setItem("skyb_token", token);
+    window.dispatchEvent(new Event("skyb_auth_change"));
   }
 }
 
@@ -33,7 +34,12 @@ export function removeToken(): void {
   if (typeof window !== "undefined") {
     localStorage.removeItem("skyb_token");
     localStorage.removeItem("skyb_user");
+    window.dispatchEvent(new Event("skyb_auth_change"));
   }
+}
+
+export function logout(): void {
+  removeToken();
 }
 
 export function getCurrentStoredUser(): any | null {
@@ -364,9 +370,20 @@ export const api = {
     });
   },
 
+  async updateChild(id: number, data: { name?: string; birth_date?: string; height_cm?: number; weight_kg?: number }) {
+    return request<any>(`/children/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+  },
+
   // Admin
   async getAdminDashboard() {
     return request<any>("/admin/dashboard");
+  },
+
+  async getAdminChartData(days: number = 14) {
+    return request<any[]>(`/admin/chart-data?days=${days}`);
   },
 
   async getAdminOrders(status?: string) {
@@ -392,6 +409,13 @@ export const api = {
   async createCoupon(data: any) {
     return request<any>("/coupons", {
       method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  async updateCoupon(id: number, data: any) {
+    return request<any>(`/coupons/${id}`, {
+      method: "PUT",
       body: JSON.stringify(data),
     });
   },

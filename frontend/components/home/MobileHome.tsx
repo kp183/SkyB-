@@ -16,7 +16,7 @@ export const MobileHero: React.FC = () => {
 <div className="absolute -right-4 -bottom-6 w-36 h-36 rounded-full bg-secondary-fixed/40 pointer-events-none"></div>
 <div className="relative z-10">
 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm shadow-[0_2px_0_#720525] mb-2">
-<span className="material-symbols-outlined text-[13px]">auto_awesome</span> Spring '25
+<Icon name="auto_awesome" size={13} /> Spring '25
             </span>
 <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-primary leading-tight font-bold pr-12">
               New Arrivals for Playful Explorers
@@ -28,7 +28,7 @@ export const MobileHero: React.FC = () => {
 <div className="relative z-10 flex items-center justify-between mt-4">
 <a className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md shadow-[0_4px_0_#001e2c] active:translate-y-[2px] active:shadow-[0_1px_0_#001e2c] transition-all" data-path="product-listing" href="#">
 <span>Shop New Drops</span>
-<span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+<Icon name="arrow_forward" size={16} />
 </a>
 <div className="w-16 h-16 rounded-xl bg-surface-container-lowest/80 p-1 flex items-center justify-center shadow-sm">
 <img className="w-full h-full object-cover rounded-lg" data-alt="Vibrant pastel stacking toy rings and organic cotton plush cloud rattle set against a soft light lilac backdrop with natural gentle morning sunlight, premium Indian baby toy styling, soft rounded edges." src="/stitch-v2/img_822765eea1.png"/>
@@ -40,19 +40,19 @@ export const MobileHero: React.FC = () => {
 <div className="absolute -right-4 -bottom-6 w-36 h-36 rounded-full bg-tertiary-fixed-dim/30 pointer-events-none"></div>
 <div className="relative z-10">
 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary text-on-tertiary font-label-sm text-label-sm shadow-[0_2px_0_#261a00] mb-2">
-<span className="material-symbols-outlined text-[13px]">bolt</span> Monsoon Care
+<Icon name="bolt" size={13} /> Monsoon Care
             </span>
 <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface leading-tight font-bold pr-12">
               Super Dry Bamboo Diapers &amp; Wipes
             </h2>
 <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-              Zero rash guarantee • 100% biodegradable.
+              Gentle materials • Biodegradable.
             </p>
 </div>
 <div className="relative z-10 flex items-center justify-between mt-4">
 <a className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-tertiary-container text-on-tertiary-container font-label-md text-label-md shadow-[0_4px_0_#261a00] active:translate-y-[2px] active:shadow-[0_1px_0_#261a00] transition-all" data-path="product-listing" href="#">
 <span>Grab 30% Off</span>
-<span className="material-symbols-outlined text-[16px]">chevron_right</span>
+<Icon name="chevron_right" size={16} />
 </a>
 <div className="w-16 h-16 rounded-xl bg-surface-container-lowest/80 p-1 flex items-center justify-center shadow-sm">
 <img className="w-full h-full object-cover rounded-lg" data-alt="Eco-friendly bamboo baby diaper pack with cute cloud prints resting alongside natural herbal wipe dispenser on a warm wooden nursery shelf." src="/stitch-v2/img_46bcc0f7c4.png"/>
@@ -80,14 +80,14 @@ export const MobileAge: React.FC = () => {
 </div>
 <a className="font-label-md text-label-md text-primary flex items-center gap-0.5" data-path="category-browser" href="#">
 <span>View all</span>
-<span className="material-symbols-outlined text-[16px]">chevron_right</span>
+<Icon name="chevron_right" size={16} />
 </a>
 </div>
 <div className="flex gap-2.5 overflow-x-auto no-scrollbar px-space-md py-1">
 
 <a className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl bg-surface-container-low text-on-surface shadow-[0_3px_0_#d8e3fb] active:translate-y-[1px] active:shadow-[0_1px_0_#d8e3fb] transition-all" href="#">
 <div className="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
-<span className="material-symbols-outlined text-[18px]">child_care</span>
+<Icon name="child_care" size={18} />
 </div>
 <div className="flex flex-col">
 <span className="font-label-sm text-label-sm font-bold leading-tight">Newborn</span>
@@ -97,7 +97,7 @@ export const MobileAge: React.FC = () => {
 
 <a className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl bg-surface-container-low text-on-surface shadow-[0_3px_0_#d8e3fb] active:translate-y-[1px] active:shadow-[0_1px_0_#d8e3fb] transition-all" href="#">
 <div className="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary">
-<span className="material-symbols-outlined text-[18px]">toys</span>
+<Icon name="toys" size={18} />
 </div>
 <div className="flex flex-col">
 <span className="font-label-sm text-label-sm font-bold leading-tight">Infants</span>
@@ -107,7 +107,7 @@ export const MobileAge: React.FC = () => {
 
 <a className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl bg-primary-fixed text-primary font-bold shadow-[0_3px_0_#87cff8] active:translate-y-[1px] active:shadow-[0_1px_0_#87cff8] transition-all" href="#">
 <div className="w-8 h-8 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary">
-<span className="material-symbols-outlined text-[18px]">directions_walk</span>
+<Icon name="directions_walk" size={18} />
 </div>
 <div className="flex flex-col">
 <span className="font-label-sm text-label-sm font-bold leading-tight">Toddlers</span>
@@ -117,7 +117,7 @@ export const MobileAge: React.FC = () => {
 
 <a className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl bg-surface-container-low text-on-surface shadow-[0_3px_0_#d8e3fb] active:translate-y-[1px] active:shadow-[0_1px_0_#d8e3fb] transition-all" href="#">
 <div className="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-tertiary">
-<span className="material-symbols-outlined text-[18px]">sports_esports</span>
+<Icon name="sports_esports" size={18} />
 </div>
 <div className="flex flex-col">
 <span className="font-label-sm text-label-sm font-bold leading-tight">Explorers</span>
@@ -127,7 +127,7 @@ export const MobileAge: React.FC = () => {
 
 <a className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl bg-surface-container-low text-on-surface shadow-[0_3px_0_#d8e3fb] active:translate-y-[1px] active:shadow-[0_1px_0_#d8e3fb] transition-all" href="#">
 <div className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-primary">
-<span className="material-symbols-outlined text-[18px]">school</span>
+<Icon name="school" size={18} />
 </div>
 <div className="flex flex-col">
 <span className="font-label-sm text-label-sm font-bold leading-tight">Growing</span>
@@ -137,7 +137,7 @@ export const MobileAge: React.FC = () => {
 
 <a className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-2xl bg-surface-container-low text-on-surface shadow-[0_3px_0_#d8e3fb] active:translate-y-[1px] active:shadow-[0_1px_0_#d8e3fb] transition-all" href="#">
 <div className="w-8 h-8 rounded-full bg-secondary-fixed-dim flex items-center justify-center text-secondary">
-<span className="material-symbols-outlined text-[18px]">skateboarding</span>
+<Icon name="skateboarding" size={18} />
 </div>
 <div className="flex flex-col">
 <span className="font-label-sm text-label-sm font-bold leading-tight">Big Kids</span>
@@ -155,13 +155,13 @@ export const MobileDeals: React.FC = () => {
 <div className="flex items-center justify-between px-space-md mb-2.5">
 <div className="flex items-center gap-2">
 <span className="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
-<span className="material-symbols-outlined text-[20px]">local_fire_department</span>
+<Icon name="local_fire_department" size={20} />
 </span>
 <div>
 <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">Deals of the Day</h3>
 <div className="flex items-center gap-1.5 mt-0.5">
 <span className="font-label-sm text-[11px] px-2 py-0.5 rounded-full bg-error-container text-error font-bold flex items-center gap-1">
-<span className="material-symbols-outlined text-[12px]">schedule</span> Ends in 06h:42m
+<Icon name="schedule" size={12} /> Ends in 06h:42m
             </span>
 </div>
 </div>
@@ -178,12 +178,12 @@ export const MobileDeals: React.FC = () => {
             BPA-Free
           </span>
 <button aria-label="Add to wishlist" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-container-lowest/90 text-secondary flex items-center justify-center shadow-sm active:scale-90 transition-transform">
-<span className="material-symbols-outlined text-[16px]">favorite_border</span>
+<Icon name="favorite_border" size={16} />
 </button>
 </div>
 <div>
 <div className="flex items-center gap-1 mb-1">
-<span className="material-symbols-outlined text-[14px] text-tertiary-fixed-dim" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+<Icon name="star" size={14} className="text-tertiary-fixed-dim" />
 <span className="font-label-sm text-[11px] font-bold text-on-surface">4.8</span>
 <span className="font-body-sm text-[11px] text-outline">(342)</span>
 </div>
@@ -198,11 +198,11 @@ export const MobileDeals: React.FC = () => {
 </div>
 <div className="flex items-center gap-1.5 mt-3">
 <button className="flex-1 py-1.5 px-2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm shadow-[0_2px_0_#c49b14] flex items-center justify-center gap-1 active:translate-y-[1px] active:shadow-none" >
-<span className="material-symbols-outlined text-[14px]">smart_toy</span>
+<Icon name="smart_toy" size={14} />
 <span>Bargain</span>
 </button>
 <button aria-label="Add to cart" className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-[0_3px_0_#001e2c] active:translate-y-[1px] active:shadow-[0_1px_0_#001e2c]">
-<span className="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<Icon name="add_shopping_cart" size={18} />
 </button>
 </div>
 </div>
@@ -211,15 +211,15 @@ export const MobileDeals: React.FC = () => {
 <div className="relative w-full h-36 rounded-xl bg-surface-container overflow-hidden mb-2">
 <img className="w-full h-full object-cover" data-alt="Set of 3 pastel organic cotton baby rompers with nickel-free snaps, cute zoo animal doodle print, laid flat with a wooden teething ring on a clean light nursery background." src="/stitch-v2/img_5689748072.png"/>
 <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-secondary-fixed text-secondary font-label-sm text-[10px] font-bold shadow-sm">
-            100% Cotton
+            Pure Cotton
           </span>
 <button aria-label="Add to wishlist" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-container-lowest/90 text-secondary flex items-center justify-center shadow-sm active:scale-90 transition-transform">
-<span className="material-symbols-outlined text-[16px]">favorite_border</span>
+<Icon name="favorite_border" size={16} />
 </button>
 </div>
 <div>
 <div className="flex items-center gap-1 mb-1">
-<span className="material-symbols-outlined text-[14px] text-tertiary-fixed-dim" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+<Icon name="star" size={14} className="text-tertiary-fixed-dim" />
 <span className="font-label-sm text-[11px] font-bold text-on-surface">4.9</span>
 <span className="font-body-sm text-[11px] text-outline">(512)</span>
 </div>
@@ -234,11 +234,11 @@ export const MobileDeals: React.FC = () => {
 </div>
 <div className="flex items-center gap-1.5 mt-3">
 <button className="flex-1 py-1.5 px-2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm shadow-[0_2px_0_#c49b14] flex items-center justify-center gap-1 active:translate-y-[1px] active:shadow-none" >
-<span className="material-symbols-outlined text-[14px]">smart_toy</span>
+<Icon name="smart_toy" size={14} />
 <span>Bargain</span>
 </button>
 <button aria-label="Add to cart" className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-[0_3px_0_#001e2c] active:translate-y-[1px] active:shadow-[0_1px_0_#001e2c]">
-<span className="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<Icon name="add_shopping_cart" size={18} />
 </button>
 </div>
 </div>
@@ -247,15 +247,15 @@ export const MobileDeals: React.FC = () => {
 <div className="relative w-full h-36 rounded-xl bg-surface-container overflow-hidden mb-2">
 <img className="w-full h-full object-cover" data-alt="Chunky natural wooden animal puzzle with rounded chunky pegs for toddler motor skills development, displayed with gentle shadows on a sky-blue playmat." src="/stitch-v2/img_cc583f8a98.png"/>
 <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary font-label-sm text-[10px] font-bold shadow-sm">
-            BIS Certified
+            Safety Details
           </span>
 <button aria-label="Add to wishlist" className="absolute top-2 right-2 w-7 h-7 rounded-full bg-surface-container-lowest/90 text-secondary flex items-center justify-center shadow-sm active:scale-90 transition-transform">
-<span className="material-symbols-outlined text-[16px]">favorite_border</span>
+<Icon name="favorite_border" size={16} />
 </button>
 </div>
 <div>
 <div className="flex items-center gap-1 mb-1">
-<span className="material-symbols-outlined text-[14px] text-tertiary-fixed-dim" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
+<Icon name="star" size={14} className="text-tertiary-fixed-dim" />
 <span className="font-label-sm text-[11px] font-bold text-on-surface">4.7</span>
 <span className="font-body-sm text-[11px] text-outline">(189)</span>
 </div>
@@ -270,11 +270,11 @@ export const MobileDeals: React.FC = () => {
 </div>
 <div className="flex items-center gap-1.5 mt-3">
 <button className="flex-1 py-1.5 px-2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm shadow-[0_2px_0_#c49b14] flex items-center justify-center gap-1 active:translate-y-[1px] active:shadow-none" >
-<span className="material-symbols-outlined text-[14px]">smart_toy</span>
+<Icon name="smart_toy" size={14} />
 <span>Bargain</span>
 </button>
 <button aria-label="Add to cart" className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-[0_3px_0_#001e2c] active:translate-y-[1px] active:shadow-[0_1px_0_#001e2c]">
-<span className="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+<Icon name="add_shopping_cart" size={18} />
 </button>
 </div>
 </div>
@@ -299,7 +299,7 @@ export const MobileCategories: React.FC = () => {
 <div>
 <h4 className="font-headline-sm text-[16px] text-on-surface font-bold leading-snug">Toys &amp; STEM</h4>
 <p className="font-body-sm text-[11px] text-primary font-bold mb-2 flex items-center gap-0.5">
-            Shop now <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
+            Shop now <Icon name="arrow_forward" size={13} />
 </p>
 </div>
 <div className="grid grid-cols-2 gap-1.5 aspect-square rounded-xl overflow-hidden bg-surface-container p-1">
@@ -314,7 +314,7 @@ export const MobileCategories: React.FC = () => {
 <div>
 <h4 className="font-headline-sm text-[16px] text-on-surface font-bold leading-snug">Footwear</h4>
 <p className="font-body-sm text-[11px] text-primary font-bold mb-2 flex items-center gap-0.5">
-            Shop now <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
+            Shop now <Icon name="arrow_forward" size={13} />
 </p>
 </div>
 <div className="grid grid-cols-2 gap-1.5 aspect-square rounded-xl overflow-hidden bg-surface-container p-1">
@@ -329,7 +329,7 @@ export const MobileCategories: React.FC = () => {
 <div>
 <h4 className="font-headline-sm text-[16px] text-on-surface font-bold leading-snug">Diapering</h4>
 <p className="font-body-sm text-[11px] text-primary font-bold mb-2 flex items-center gap-0.5">
-            Shop now <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
+            Shop now <Icon name="arrow_forward" size={13} />
 </p>
 </div>
 <div className="grid grid-cols-2 gap-1.5 aspect-square rounded-xl overflow-hidden bg-surface-container p-1">
@@ -344,7 +344,7 @@ export const MobileCategories: React.FC = () => {
 <div>
 <h4 className="font-headline-sm text-[16px] text-on-surface font-bold leading-snug">Feeding</h4>
 <p className="font-body-sm text-[11px] text-primary font-bold mb-2 flex items-center gap-0.5">
-            Shop now <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
+            Shop now <Icon name="arrow_forward" size={13} />
 </p>
 </div>
 <div className="grid grid-cols-2 gap-1.5 aspect-square rounded-xl overflow-hidden bg-surface-container p-1">
@@ -359,7 +359,7 @@ export const MobileCategories: React.FC = () => {
 <div>
 <h4 className="font-headline-sm text-[16px] text-on-surface font-bold leading-snug">Bath &amp; Care</h4>
 <p className="font-body-sm text-[11px] text-primary font-bold mb-2 flex items-center gap-0.5">
-            Shop now <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
+            Shop now <Icon name="arrow_forward" size={13} />
 </p>
 </div>
 <div className="grid grid-cols-2 gap-1.5 aspect-square rounded-xl overflow-hidden bg-surface-container p-1">
@@ -374,7 +374,7 @@ export const MobileCategories: React.FC = () => {
 <div>
 <h4 className="font-headline-sm text-[16px] text-on-surface font-bold leading-snug">Nursery &amp; Sleep</h4>
 <p className="font-body-sm text-[11px] text-primary font-bold mb-2 flex items-center gap-0.5">
-            Shop now <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
+            Shop now <Icon name="arrow_forward" size={13} />
 </p>
 </div>
 <div className="grid grid-cols-2 gap-1.5 aspect-square rounded-xl overflow-hidden bg-surface-container p-1">
@@ -395,7 +395,7 @@ export const MobileSkyBot: React.FC = () => {
 <div className="rounded-2xl bg-gradient-to-r from-tertiary-fixed via-tertiary-fixed-dim/70 to-surface-container-high p-space-md shadow-[0_4px_0_#c49b14] flex items-center justify-between gap-3 relative overflow-hidden">
 <div className="flex items-center gap-3">
 <div className="w-12 h-12 rounded-2xl bg-surface-container-lowest text-tertiary flex items-center justify-center shadow-md shrink-0">
-<span className="material-symbols-outlined text-[28px]">smart_toy</span>
+<Icon name="smart_toy" size={28} />
 </div>
 <div>
 <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary text-on-tertiary font-label-sm text-[10px] font-bold mb-0.5">
@@ -411,7 +411,7 @@ export const MobileSkyBot: React.FC = () => {
 </div>
 <button className="shrink-0 px-3.5 py-2 rounded-full bg-primary text-on-primary font-label-sm text-label-sm shadow-[0_3px_0_#001e2c] active:translate-y-[2px] active:shadow-none transition-all flex items-center gap-1" >
 <span>Chat</span>
-<span className="material-symbols-outlined text-[15px]">send</span>
+<Icon name="send" size={15} />
 </button>
 </div>
 </section>
@@ -425,7 +425,7 @@ export const MobilePersonalized: React.FC = () => {
 <div className="px-space-md flex items-center justify-between mb-3">
 <div className="flex items-center gap-2">
 <div className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center shadow-[0_2px_0_#87cff8]">
-<span className="material-symbols-outlined text-primary text-[22px]">face_2</span>
+<Icon name="face_2" size={22} className="text-primary" />
 </div>
 <div>
 <div className="flex items-center gap-1.5">
@@ -438,7 +438,7 @@ export const MobilePersonalized: React.FC = () => {
 </div>
 </div>
 <a aria-label="Edit Aarav's profile" className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-primary" data-path="user-profile" href="#">
-<span className="material-symbols-outlined text-[18px]">tune</span>
+<Icon name="tune" size={18} />
 </a>
 </div>
 
@@ -446,7 +446,7 @@ export const MobilePersonalized: React.FC = () => {
 <div className="bg-surface-container-low rounded-2xl p-3 shadow-[0_3px_0_#d8e3fb]">
 <div className="flex items-center justify-between mb-2">
 <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold flex items-center gap-1">
-<span className="material-symbols-outlined text-[16px] text-primary">restart_alt</span> Buy Again / Aarav's Essentials
+<Icon name="restart_alt" size={16} className="text-primary" /> Buy Again / Aarav's Essentials
           </span>
 <span className="font-label-sm text-[11px] text-primary font-bold">Frequently Bought</span>
 </div>
@@ -463,7 +463,7 @@ export const MobilePersonalized: React.FC = () => {
 </div>
 </div>
 <button className="mt-2 w-full py-1 rounded-full bg-primary-fixed text-primary font-label-sm text-[11px] font-bold shadow-[0_2px_0_#87cff8] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1">
-<span className="material-symbols-outlined text-[13px]">add</span> Reorder
+<Icon name="add" size={13} /> Reorder
             </button>
 </div>
 
@@ -478,7 +478,7 @@ export const MobilePersonalized: React.FC = () => {
 </div>
 </div>
 <button className="mt-2 w-full py-1 rounded-full bg-primary-fixed text-primary font-label-sm text-[11px] font-bold shadow-[0_2px_0_#87cff8] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1">
-<span className="material-symbols-outlined text-[13px]">add</span> Reorder
+<Icon name="add" size={13} /> Reorder
             </button>
 </div>
 </div>
@@ -487,7 +487,7 @@ export const MobilePersonalized: React.FC = () => {
 
 <div className="px-space-md mb-2 flex items-center justify-between">
 <span className="font-label-md text-label-md text-on-surface font-bold flex items-center gap-1.5">
-<span className="material-symbols-outlined text-secondary text-[18px]">trending_up</span> Grows With Aarav (Next Stage: 18-24M)
+<Icon name="trending_up" size={18} className="text-secondary" /> Grows With Aarav (Next Stage: 18-24M)
       </span>
 <span className="font-body-sm text-body-sm text-outline">Swipe →</span>
 </div>
@@ -545,7 +545,7 @@ export const MobileBestsellers: React.FC = () => {
 <div className="flex items-center justify-between px-space-md mb-2.5">
 <div>
 <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">skyB Bestsellers</h3>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Loved by 45,000+ happy parents</p>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Trusted by parent community</p>
 </div>
 <a className="font-label-md text-label-md text-primary font-bold" data-path="bestsellers" href="#">See all</a>
 </div>
@@ -560,14 +560,14 @@ export const MobileBestsellers: React.FC = () => {
 </div>
 <div>
 <h4 className="font-label-md text-label-md text-on-surface font-semibold line-clamp-1">Two-Way Zip Sleepsuit</h4>
-<p className="font-body-sm text-[12px] text-on-surface-variant">100% GOTS Cotton</p>
+<p className="font-body-sm text-[12px] text-on-surface-variant">GOTS Organic Cotton</p>
 <div className="flex items-baseline gap-2 mt-1">
 <span className="font-headline-sm text-headline-sm font-bold text-primary">₹599</span>
 <span className="font-body-sm text-body-sm line-through text-outline">₹899</span>
 </div>
 </div>
 <button className="mt-3 w-full py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm shadow-[0_3px_0_#001e2c] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1.5">
-<span className="material-symbols-outlined text-[15px]">shopping_bag</span> Add to Cart
+<Icon name="shopping_bag" size={15} /> Add to Cart
         </button>
 </div>
 
@@ -587,7 +587,7 @@ export const MobileBestsellers: React.FC = () => {
 </div>
 </div>
 <button className="mt-3 w-full py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm shadow-[0_3px_0_#001e2c] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1.5">
-<span className="material-symbols-outlined text-[15px]">shopping_bag</span> Add to Cart
+<Icon name="shopping_bag" size={15} /> Add to Cart
         </button>
 </div>
 
@@ -607,7 +607,7 @@ export const MobileBestsellers: React.FC = () => {
 </div>
 </div>
 <button className="mt-3 w-full py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm shadow-[0_3px_0_#001e2c] active:translate-y-[1px] active:shadow-none flex items-center justify-center gap-1.5">
-<span className="material-symbols-outlined text-[15px]">shopping_bag</span> Add to Cart
+<Icon name="shopping_bag" size={15} /> Add to Cart
         </button>
 </div>
 </div>
@@ -626,7 +626,7 @@ export const MobileUnder499: React.FC = () => {
           </div>
 <div>
 <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">Under ₹499 Corner</h3>
-<p className="font-body-sm text-[12px] text-on-surface-variant">Pocket-friendly daily essentials</p>
+<p className="font-body-sm text-[12px] text-on-surface-variant">Pocket-friendly essentials</p>
 </div>
 </div>
 <a className="font-label-sm text-label-sm text-primary font-bold" href="#">View all</a>
@@ -668,22 +668,22 @@ export const MobileSafety: React.FC = () => {
 <div className="flex items-center justify-between mb-3">
 <div className="flex items-center gap-2">
 <span className="w-8 h-8 rounded-full bg-surface-container text-primary flex items-center justify-center">
-<span className="material-symbols-outlined text-[20px]">verified_user</span>
+<Icon name="shield" size={20} />
 </span>
 <div>
-<h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Safety-First Certified</h3>
-<p className="font-body-sm text-body-sm text-on-surface-variant">Lab-tested • BIS India compliant</p>
+<h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Safety-First Design</h3>
+<p className="font-body-sm text-body-sm text-on-surface-variant">Safety info on every product • Material & age guidance</p>
 </div>
 </div>
-<a className="font-label-sm text-label-sm text-primary font-bold" href="#">Certificates</a>
+<a className="font-label-sm text-label-sm text-primary font-bold" href="#">Safety Details</a>
 </div>
 <div className="grid grid-cols-2 gap-3">
 
 <div className="bg-surface-container-lowest rounded-2xl p-3 shadow-[0_4px_0_#e7eeff] flex flex-col justify-between">
 <div className="w-full h-28 rounded-xl bg-surface-container overflow-hidden mb-2 relative">
-<img className="w-full h-full object-cover" data-alt="Safe rounded edge organic wooden rocking horse toy with certified BIS compliance mark label in soft natural playroom setting." src="/stitch-v2/img_9ccc17f408.png"/>
+<img className="w-full h-full object-cover" data-alt="Safe rounded edge organic wooden rocking horse toy in soft natural playroom setting." src="/stitch-v2/img_9ccc17f408.png"/>
 <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] font-bold">
-            BIS Safe Toys
+            Non-Toxic Toys
           </span>
 </div>
 <h4 className="font-label-md text-label-md text-on-surface font-bold line-clamp-1">Natural Wood Rocker</h4>
@@ -691,7 +691,7 @@ export const MobileSafety: React.FC = () => {
 <div className="flex items-center justify-between mt-2 pt-2 bg-surface-container-low rounded-xl px-2 py-1">
 <span className="font-headline-sm text-[15px] font-bold text-primary">₹2,499</span>
 <span className="font-label-sm text-[10px] text-tertiary-container font-bold flex items-center">
-<span className="material-symbols-outlined text-[13px]">shield</span> 100% Safe
+<Icon name="shield" size={13} /> Safe Materials
           </span>
 </div>
 </div>
@@ -700,15 +700,15 @@ export const MobileSafety: React.FC = () => {
 <div className="w-full h-28 rounded-xl bg-surface-container overflow-hidden mb-2 relative">
 <img className="w-full h-full object-cover" data-alt="Medical-grade silicone manual breast pump with soft suction cushion and ergonomic handle on clean light marble." src="/stitch-v2/img_1429d93484.png"/>
 <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] font-bold">
-            FDA Approved
+            Food-Grade Materials
           </span>
 </div>
 <h4 className="font-label-md text-label-md text-on-surface font-bold line-clamp-1">Comfort Silicone Pump</h4>
-<p className="font-body-sm text-[12px] text-on-surface-variant">100% Food-Grade Silicone</p>
+<p className="font-body-sm text-[12px] text-on-surface-variant">Food-Grade Silicone</p>
 <div className="flex items-center justify-between mt-2 pt-2 bg-surface-container-low rounded-xl px-2 py-1">
 <span className="font-headline-sm text-[15px] font-bold text-primary">₹899</span>
 <span className="font-label-sm text-[10px] text-tertiary-container font-bold flex items-center">
-<span className="material-symbols-outlined text-[13px]">shield</span> 100% Safe
+<Icon name="shield" size={13} /> Safe Materials
           </span>
 </div>
 </div>
@@ -723,7 +723,7 @@ export const MobileNewborn: React.FC = () => {
 <div className="rounded-2xl bg-gradient-to-r from-secondary-fixed/50 via-surface-container-high to-primary-fixed/40 p-space-md shadow-[0_4px_0_#bfc8ce] flex items-center justify-between gap-3 relative overflow-hidden">
 <div>
 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-[10px] font-bold mb-1">
-<span className="material-symbols-outlined text-[12px]">checklist</span> Essential Guide
+<Icon name="checklist" size={12} /> Essential Guide
         </span>
 <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight">
           Expecting Soon?
@@ -733,7 +733,7 @@ export const MobileNewborn: React.FC = () => {
         </p>
 <a className="inline-flex items-center gap-1 mt-2.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-primary font-label-sm text-label-sm shadow-[0_2px_0_#bfc8ce] active:translate-y-[1px] active:shadow-none font-bold" href="#">
 <span>Download Free PDF</span>
-<span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+<Icon name="arrow_forward" size={15} />
 </a>
 </div>
 <div className="w-20 h-20 rounded-2xl bg-surface-container-lowest/80 p-1.5 shadow-sm shrink-0 flex items-center justify-center">

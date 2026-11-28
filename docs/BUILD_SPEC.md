@@ -352,3 +352,70 @@ Then STOP and report. Do not start Phase 2B.
 
 
 
+
+
+---
+## User Directive (2026-11-27)
+
+Audit only. Change no application code. First append this message to docs/BUILD_SPEC.md.
+
+1. PALETTE: list every color token used for the Add/Checkout, Bargain, primary-action and card-shadow styles in the built pages. They must be #fe7488 (Add/Checkout), #e1a800 (Bargain), #00668a (primary) with the shadows from DESIGN.md. You reported #FF4081, #FFB300, #26C6DA: show where those come from and fix any page that uses them.
+2. WORDING: re-run the banned-word grep on the whole frontend, seed and docs (verified, certified, tested, lab, nationwide, loved by, approved, pediatrician, dermatologist, daily, clinically, safest, EN71, FDA, BIS). Product Detail was described as "lab-tested". Show the current text of the safety badge on /product/1 and the grep output.
+3. DATABASE: state which database the running app uses right now (print engine.url without the password), and which one the demo uses.
+4. VERSIONS (for the report): print exact versions: python --version, pip freeze for fastapi, sqlalchemy, pydantic, uvicorn, pytest, httpx, bcrypt, PyJWT; node --version; next, react, tailwindcss and playwright from package.json; SELECT version() on PostgreSQL and sqlite3.sqlite_version.
+5. SCHEMA: export every table with all columns, types, nullability, PK, FK, defaults, indexes and row counts to docs/report-pack/data_dictionary.md, from the live models. State the exact table count and names.
+6. TESTS: run the whole pytest suite and paste the summary line plus the list of failed tests with the reason. List every test file with its test count. Also paste the BUILD_SPEC test list you used for "26 test cases" and mark which ones were really run.
+7. ALGORITHMS: for bargain_service, savings_service, safety_badge_service, size_progression_service, substitution_service, reorder_predictor_service, bundle_service and price_watch_service, write the real formulas and constants (copy from code with file and line numbers).
+8. PHASE 2 FIDELITY: for Home, Product and Cart at 1440 and 390 from a production build, give the pixel-diff percentage per section against the Stitch reference and the landmark table.
+9. SCREENSHOTS: list which pages in the app currently still use the old design.
+
+Reply with tables and evidence, then STOP.STOP summarizing or reinventing UI layouts. Look at the side-by-side comparison of the Order Confirmation page: your built version cuts off halfway down (missing the "Continue Shopping" & "Track Order" buttons, the "Need help with your order?" SkyBot support banner, and the full 4-column footer), displays `₹NaN` for item prices, and drops exact spacing and badges from the Stitch reference.
+
+Execute the following two tasks with strict adherence to the exact source files in `stitch_skyb_v2`:
+
+### Task 1: 1:1 Exact UI Implementation from Stitch HTML/Tailwind Code
+1. **Direct Markup Translation:** For EVERY page and section, open the corresponding `code.html` file inside `stitch_skyb_v2` and translate its exact HTML structure, Tailwind CSS classes, spacing, borders, shadows (`DESIGN.md` tokens: `#fe7488`, `#e1a800`, `#00668a`), and inline SVG icons directly into Next.js JSX components. Do NOT abbreviate, omit sections, or invent simplified layouts.
+2. **Fix Incomplete Pages & Data Binding:**
+   - **Order Confirmation Page:** Restore the full page layout to match Stitch 100%: include the top confirmation card with the star/gift icon, the 4-column order metadata bar, the full 4-step Delivery Progress tracker, the "Items in this Package" cards with real product thumbnails and valid formatted prices (fix the `₹NaN` bug by binding to `price_per_unit` / `unit_price` properly), the dual action buttons (`Continue Shopping` in `#fe7488` and `Track Order` in `#00668a`), the light-blue SkyBot support banner (`Need help with your order?`), and the complete 4-column `skyB` footer.
+   - **Audit & Complete All Remaining Pages:** Ensure Home, Category, Age Filter, Deals, Product Detail, SkyBot Hub, Wishlist, Cart, Checkout, Confirmation, Recently Viewed, My Orders, Track Order, and Admin views render every single section present in their respective Stitch HTML files without truncation.
+
+### Task 2: Complete Login, Logout & Customer/Admin Role-Switching Flow
+Currently, once logged in as a Customer, there is no clean way to log out and switch to an Admin session (or vice versa). Implement a complete, working authentication & role-switching flow across the UI and state:
+1. **Header Profile Dropdown & Logout Action:**
+   - Clicking the user profile pill (`Priya Sharma` / logged-in user badge) in the master header must open an accessible dropdown menu containing:
+     - Current user name, email, and active role badge (`Customer` or `Admin`)
+     - Quick navigation links (`My Profile`, `My Orders`, `Child Profile`, and if `role === 'admin'`, a highlighted `Admin Dashboard` link)
+     - A prominent **`Logout`** button (`#fe7488` / coral accent).
+2. **Clean Session Termination (`Logout`):**
+   - Clicking `Logout` must immediately clear the JWT/access token from `localStorage`/`sessionStorage`/cookies, reset all React auth/cart/wishlist context state to unauthenticated defaults, and redirect to `/login` (or Home with the header reverted to `Login / Sign Up`).
+3. **Login Page (`/login`) with One-Click Demo Role Switcher:**
+   - Build `/login` using the Stitch design tokens (`#00668a`, `#fe7488`, `#e1a800`, tactile bottom shadows).
+   - Include standard Email + Password login form AND a **"Quick Demo Login"** section with two one-click buttons so anyone testing can switch roles effortlessly:
+     - **`Login as Customer (Priya Sharma)`** -> logs in with customer credentials and redirects to `/` (or `returnUrl`).
+     - **`Login as Admin`** -> logs in with admin credentials (`role: "admin"`) and redirects directly to `/admin`.
+   - Also add a **`Switch to Admin / Logout`** button inside the `/account` page and inside the `/admin` sidebar so switching between Customer and Admin takes one click.
+
+### Verification Before Finishing
+- Run `npm run build` (must pass with 0 TypeScript/build errors).
+- Verify in the browser: (1) Login as Customer -> verify full Order Confirmation page renders all sections down to the footer with real `₹` prices (no `NaN`), (2) Click Profile -> Logout -> Login as Admin -> verify access to `/admin` -> Logout back to Customer.
+
+
+---
+## User Directive: Phase 2.5 Audit Corrections & Phase 3 Verification (2026-11-28)
+
+NOTE ON CURRENT GIT STATE: Branch `design-v2` is currently at commit `f8911f0` (which already includes initial Phase 3 and Phase 4 UI files). Do NOT discard or `git reset --hard` existing Phase 3/4 files—keep them on disk, apply all PART A corrections and PART B verification/fixes below directly on top of the current branch, and commit the result cleanly as `phase-2.5: audit corrections and verification`.
+
+First re-read `docs/BUILD_SPEC.md` and `docs/DECISIONS.md`, confirm you did, and append this message to `docs/BUILD_SPEC.md`. Every claim needs raw command output, a screenshot, or a measurement. Write `NOT VERIFIED` for anything you did not run.
+
+### PART A: CORRECTIONS
+- A1 TESTS: Never skip a failing test. Remove the two skips (`test_stock_decrement_on_success`, `test_bargain_round_limit_enforced`).
+- A2 TEST DATABASE ISOLATION: Tests must never touch `skyb.db`. Use a temporary database fixture and make `conftest` abort if the engine URL points at the dev database. Reset demo DB via `seed.py` + demo-data script and print `bargain_sessions`/`bargain_offers` row counts before and after.
+- A3 DATABASE AND VERSIONS: Print real `DATABASE_URL` host from `.env`, raw version outputs, PostgreSQL `SELECT version()` or `NOT VERIFIED`, and explain earlier report versions.
+- A4 SEED INTEGRITY: Find source of 37 banned-word rows, fix it, run `seed.py` on empty DB, verify 0 banned-word matches, and clean `docs/`.
+- A5 ALGORITHM TRUTH: Print verbatim code with line numbers for all 8 services, recompute the 3 observed bargain values by hand, and replace Audit Item 7.
+- A6 PIXEL DIFFS: Run `pixelmatch` for Home, Product, Cart at 1440 and 390 from production build, save crops/diffs in `docs/design-qa/phase-2/diff/`, report measured percentages, and re-check Track Order claim.
+- A7 DEMO SWITCHER: Gate demo switcher buttons behind `NEXT_PUBLIC_DEMO_SWITCHER=1` (default off) with env credentials, enforce `/admin` redirect for non-admins, verify with Playwright flag OFF, and add README note.
+- A8 BADGE WORDING: Change pill to `"Safety summary: Good/Medium/Low"` and show material chips only when stored safety data supports them.
+
+### PART B: PHASE 3 (1:1 from `stitch_skyb_v2`, locked tokens, no banned words)
+- B1 `/account/child`, B2 `/newborn-checklist` (skip out-of-stock & report added/skipped), B3 `/reorder`, B4 `/orders` & `/orders/[id]`, B5 `/register`, B6 Smart Substitution when `stock_qty == 0`, B7 Mobile (390px) no horizontal scroll.

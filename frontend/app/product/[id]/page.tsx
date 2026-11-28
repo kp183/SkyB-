@@ -10,6 +10,7 @@ import { getProductFallbackImage } from "@/components/ProductCard";
 import Icon from "@/components/Icon";
 import { useSkyBot } from "@/context/SkyBotContext";
 import { api, getToken } from "@/lib/api";
+import { trackRecentlyViewed } from "@/lib/recentlyViewed";
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -21,6 +22,7 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<any>(null);
   const [reviews, setReviews] = useState<any[]>([]);
   const [bundles, setBundles] = useState<any[]>([]);
+  const [substitutes, setSubstitutes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isBargainOpen, setIsBargainOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -34,14 +36,17 @@ export default function ProductDetailPage() {
     async function loadProduct() {
       setLoading(true);
       try {
-        const [prod, revs, bnds] = await Promise.all([
+        const [prod, revs, bnds, subs] = await Promise.all([
           api.getProduct(id),
           api.getReviews(id).catch(() => []),
           api.getBundleSuggestions(id).catch(() => []),
+          api.getSubstitutes(id).catch(() => []),
         ]);
         setProduct(prod);
         setReviews(revs || []);
         setBundles(bnds || []);
+        setSubstitutes(subs || []);
+        trackRecentlyViewed(id);
       } catch (err) {
         console.error("Failed to load product details", err);
       } finally {
@@ -145,12 +150,12 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-16 text-center bg-surface-container-lowest rounded-2xl shadow-[0_8px_0_#bdc8d1]">
-        <p className="font-headline-md text-headline-md text-on-surface">Product not found.</p>
+        <p className="text-xl sm:text-2xl font-bold text-on-surface">Product not found.</p>
         <Link
           href="/"
-          className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-on-primary font-headline-md text-headline-md shadow-[0_3px_0_#004965]"
+          className="mt-4 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm sm:text-base font-bold shadow-[0_3px_0_#004965]"
         >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          <Icon name="arrow_back" size={18} />
           <span>Back to Catalog</span>
         </Link>
       </div>
@@ -160,8 +165,8 @@ export default function ProductDetailPage() {
   const averageRating =
     reviews.length > 0
       ? (
-          reviews.reduce((acc, r) => acc + (r.rating || 5), 0) / reviews.length
-        ).toFixed(1)
+        reviews.reduce((acc, r) => acc + (r.rating || 5), 0) / reviews.length
+      ).toFixed(1)
       : null;
 
   return (
@@ -170,7 +175,7 @@ export default function ProductDetailPage() {
         href="/"
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-[0_2px_0_#bdc8d1] transition-all"
       >
-        <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        <Icon name="arrow_back" size={18} />
         <span>Back to Play Catalog</span>
       </Link>
 
@@ -188,14 +193,11 @@ export default function ProductDetailPage() {
           />
           <button
             onClick={handleToggleWishlist}
-            className={`absolute top-4 right-4 w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-[0_2px_0_#bdc8d1] transition-colors cursor-pointer ${
-              isWishlisted ? "text-secondary font-bold" : "text-on-surface-variant hover:text-secondary"
-            }`}
+            className={`absolute top-4 right-4 w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-[0_2px_0_#bdc8d1] transition-colors cursor-pointer ${isWishlisted ? "text-secondary font-bold" : "text-on-surface-variant hover:text-secondary"
+              }`}
             title="Save to Wishlist"
           >
-            <span className="material-symbols-outlined text-[20px]">
-              {isWishlisted ? "favorite" : "favorite_border"}
-            </span>
+            <Icon name={isWishlisted ? "favorite" : "favorite_border"} size={20} />
           </button>
         </div>
 
@@ -216,11 +218,11 @@ export default function ProductDetailPage() {
               </span>
             </div>
 
-            <h1 className="font-headline-xl text-headline-xl text-on-surface leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface leading-tight">
               {product.name}
             </h1>
             <div className="mt-3 flex items-baseline gap-3">
-              <span className="font-display-lg text-headline-xl text-primary font-bold">
+              <span className="text-2xl sm:text-3xl text-primary font-extrabold">
                 ₹{product.price.toFixed(2)}
               </span>
               <span className="font-body-md text-body-md text-on-surface-variant line-through">
@@ -253,18 +255,18 @@ export default function ProductDetailPage() {
           <div className="pt-2 flex flex-col sm:flex-row gap-3">
             <button
               onClick={handleBargainClick}
-              className="flex-1 flex items-center justify-center gap-2 rounded-full btn-bargain-action py-3.5 px-4 font-headline-md text-headline-md font-bold cursor-pointer transition-all"
+              className="flex-1 flex items-center justify-center gap-2 rounded-full btn-bargain-action py-3 px-4 text-sm sm:text-base font-bold whitespace-nowrap cursor-pointer transition-all"
             >
-              <Icon name="smart_toy" className="w-5 h-5" />
+              <Icon name="smart_toy" size={20} />
               <span>Bargain with Bot</span>
             </button>
 
             <button
               onClick={handleAddToCart}
               disabled={isAdding}
-              className="flex-1 flex items-center justify-center gap-2 rounded-full btn-add-action py-3.5 px-4 font-headline-md text-headline-md font-bold cursor-pointer transition-all disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 rounded-full btn-add-action py-3 px-4 text-sm sm:text-base font-bold whitespace-nowrap cursor-pointer transition-all disabled:opacity-50"
             >
-              <Icon name="shopping_cart" className="w-5 h-5" />
+              <Icon name="shopping_cart" size={20} />
               <span>{isAdding ? "Adding..." : "Add to Cart"}</span>
             </button>
           </div>
@@ -282,14 +284,90 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
+      {/* Smart Substitution Alternatives */}
+      {substitutes.length > 0 && (
+        <div
+          id="smart-substitutes-section"
+          className="border-t border-surface-container-high pt-8 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-fixed text-primary px-3 py-0.5 font-label-sm text-xs font-bold mb-1">
+                <Icon name="swap_horiz" size={14} />
+                <span>Smart Substitution</span>
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold text-on-surface">
+                {product.stock_qty === 0 ? "Out of Stock Alternatives" : "Similar In-Stock Alternatives"}
+              </h2>
+            </div>
+            {product.stock_qty === 0 && (
+              <span className="rounded-full bg-secondary-fixed text-secondary px-3 py-1 font-label-sm text-xs font-bold">
+                Currently Out of Stock
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {substitutes.map((sub: any, idx: number) => {
+              const rimColor = idx % 3 === 0 ? "#c4e7ff" : idx % 3 === 1 ? "#ffdadc" : "#ffdf9f";
+              return (
+                <div
+                  key={sub.product_id}
+                  style={{ boxShadow: `0 6px 0 ${rimColor}` }}
+                  className="rounded-2xl bg-surface-container-lowest p-4 flex items-center gap-4 border border-surface-container hover:-translate-y-0.5 transition-transform"
+                >
+                  <Link
+                    href={`/product/${sub.product_id}`}
+                    className="w-20 h-20 rounded-xl bg-surface-container-low overflow-hidden shrink-0 flex items-center justify-center"
+                  >
+                    {sub.image_url ? (
+                      <Image
+                        src={sub.image_url}
+                        alt={sub.name}
+                        width={80}
+                        height={80}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Icon name="inventory_2" size={28} className="text-primary" />
+                    )}
+                  </Link>
+                  <div className="flex-1 min-w-0">
+                    <span className="font-label-sm text-[10px] uppercase tracking-wider text-primary font-bold block">
+                      {sub.reason || "In-Stock Match"}
+                    </span>
+                    <Link href={`/product/${sub.product_id}`}>
+                      <h3 className="font-label-md text-sm font-bold text-on-surface truncate hover:text-primary">
+                        {sub.name}
+                      </h3>
+                    </Link>
+                    <div className="flex items-center justify-between mt-2">
+                      <span className="font-headline-sm text-base font-extrabold text-primary">
+                        ₹{Number(sub.price).toLocaleString("en-IN")}
+                      </span>
+                      <Link
+                        href={`/product/${sub.product_id}`}
+                        className="px-3 py-1 rounded-full bg-[#00668a] text-white font-label-sm text-xs font-bold shadow-[0_3px_0_#004965]"
+                      >
+                        View
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Real Reviews Section */}
       <div className="border-t border-surface-container-high pt-8 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-headline-lg text-headline-lg text-on-surface">
+          <h2 className="text-xl sm:text-2xl font-bold text-on-surface">
             Customer Reviews ({reviews.length})
           </h2>
           {averageRating && (
-            <div className="flex items-center gap-1 text-tertiary font-bold font-headline-md text-headline-md">
+            <div className="flex items-center gap-1 text-tertiary font-bold text-base sm:text-lg">
               <span>⭐</span>
               <span>{averageRating} / 5</span>
             </div>
@@ -312,9 +390,7 @@ export default function ProductDetailPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 pt-2 border-t border-surface-container-high">
-                  <span className="material-symbols-outlined text-primary text-[18px]">
-                    check_circle
-                  </span>
+                  <Icon name="check_circle" size={18} className="text-primary" />
                   <span className="font-label-sm text-label-sm text-on-surface-variant font-bold">
                     Customer Review
                   </span>
@@ -340,11 +416,10 @@ export default function ProductDetailPage() {
           onClick={handleToggleWishlist}
           aria-label="Save to Wishlist"
           id="sticky-btn-wishlist"
-          className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 border transition-all cursor-pointer ${
-            isWishlisted
-              ? "bg-secondary text-white border-secondary shadow-[0_2px_0_#730425]"
-              : "bg-surface-container-low text-on-surface-variant border-surface-container-high hover:text-secondary shadow-[0_2px_0_#bdc8d1]"
-          }`}
+          className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 border transition-all cursor-pointer ${isWishlisted
+            ? "bg-secondary text-white border-secondary shadow-[0_2px_0_#730425]"
+            : "bg-surface-container-low text-on-surface-variant border-surface-container-high hover:text-secondary shadow-[0_2px_0_#bdc8d1]"
+            }`}
         >
           <Icon name={isWishlisted ? "favorite" : "favorite_border"} className="w-6 h-6" />
         </button>
