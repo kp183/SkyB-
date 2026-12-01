@@ -13,7 +13,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # JWT Configuration
-SECRET_KEY = os.getenv("SECRET_KEY", os.getenv("JWT_SECRET", "skyb_secret_academic_key_2026_super_secure"))
+_DEV_FALLBACK_SECRET = "skyb_secret_academic_key_2026_super_secure"
+SECRET_KEY = os.getenv("SECRET_KEY", os.getenv("JWT_SECRET", _DEV_FALLBACK_SECRET))
+if os.getenv("ENV", "").lower() == "production" and (not SECRET_KEY or SECRET_KEY == _DEV_FALLBACK_SECRET):
+    raise RuntimeError("SECRET_KEY must be set in production")
 ALGORITHM = os.getenv("ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
 

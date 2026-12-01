@@ -1,7 +1,7 @@
 import time
 from collections import defaultdict
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from backend.db import get_db
@@ -16,6 +16,7 @@ from backend.dependencies import (
     get_current_user,
     success_response,
 )
+from backend.services.email_service import send_welcome_email
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -36,7 +37,12 @@ def check_auth_rate_limit(client_ip: str, max_requests: int = 10, window_seconds
 
 
 @router.post("/register")
-def register(req: UserRegister, request: Request, db: Session = Depends(get_db)):
+def register(
+    req: UserRegister,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     """Register a new customer account."""
     client_ip = request.client.host if request.client else "unknown"
     check_auth_rate_limit(client_ip)
@@ -57,6 +63,8 @@ def register(req: UserRegister, request: Request, db: Session = Depends(get_db))
     db.add(user)
     db.commit()
     db.refresh(user)
+
+    background_tasks.add_task(send_welcome_email, user.email, user.name)
 
     token = create_access_token({"sub": str(user.id), "email": user.email, "role": user.role})
     return success_response({

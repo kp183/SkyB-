@@ -29,6 +29,12 @@ export default function ProductDetailPage() {
   const [addMessage, setAddMessage] = useState<string | null>(null);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [wishlistMsg, setWishlistMsg] = useState<string | null>(null);
+  const [reviewRating, setReviewRating] = useState<number>(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewSuccess, setReviewSuccess] = useState<string | null>(null);
+  const isLoggedIn = typeof window !== "undefined" && Boolean(getToken());
 
   useEffect(() => {
     if (!id) return;
@@ -43,6 +49,11 @@ export default function ProductDetailPage() {
           api.getSubstitutes(id).catch(() => []),
         ]);
         setProduct(prod);
+        const prodImg =
+          prod?.image_url && prod.image_url.trim().length > 0
+            ? prod.image_url
+            : getProductFallbackImage(prod?.category_id, 0);
+        setImageSrc(prodImg);
         setReviews(revs || []);
         setBundles(bnds || []);
         setSubstitutes(subs || []);
@@ -187,6 +198,7 @@ export default function ProductDetailPage() {
             alt={product.name || "Product image"}
             width={400}
             height={400}
+            unoptimized
             className="w-full h-full object-contain hover:scale-105 transition-transform duration-300"
             onError={() => setImageSrc(fallbackImg)}
             priority
@@ -326,6 +338,7 @@ export default function ProductDetailPage() {
                         alt={sub.name}
                         width={80}
                         height={80}
+                        unoptimized
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -360,18 +373,153 @@ export default function ProductDetailPage() {
         </div>
       )}
 
-      {/* Real Reviews Section */}
-      <div className="border-t border-surface-container-high pt-8 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl sm:text-2xl font-bold text-on-surface">
-            Customer Reviews ({reviews.length})
-          </h2>
+      {/* Stitch Reviews & Ratings Section */}
+      <div id="product-reviews-section" className="border-t border-surface-container-high pt-8 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-on-surface">
+              Customer Reviews &amp; Ratings ({reviews.length})
+            </h2>
+            <p className="text-sm text-on-surface-variant">
+              Verified parent feedback on quality, sizing, and child safety.
+            </p>
+          </div>
           {averageRating && (
-            <div className="flex items-center gap-1 text-tertiary font-bold text-base sm:text-lg">
-              <span>⭐</span>
-              <span>{averageRating} / 5</span>
+            <div className="flex items-center gap-2 bg-surface-container-lowest px-4 py-2 rounded-full shadow-[0_4px_0_#ffdea0] border border-[#ffdea0]">
+              <Icon name="star" size={20} className="text-[#e1a800]" />
+              <span className="font-bold text-base sm:text-lg text-on-surface">
+                {averageRating} / 5
+              </span>
+              <span className="text-xs text-on-surface-variant font-semibold">
+                ({reviews.length} {reviews.length === 1 ? "review" : "reviews"})
+              </span>
             </div>
           )}
+        </div>
+
+        {/* Star Distribution + Write a Review Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Star Distribution Card */}
+          <div className="lg:col-span-5 rounded-2xl bg-surface-container-lowest p-5 shadow-[0_6px_0_#c4e7ff] border border-surface-container space-y-3">
+            <h3 className="font-bold text-on-surface text-base">Rating Breakdown</h3>
+            {[5, 4, 3, 2, 1].map((star) => {
+              const count = reviews.filter((r) => Number(r.rating) === star).length;
+              const pct = reviews.length > 0 ? Math.round((count / reviews.length) * 100) : 0;
+              return (
+                <div key={star} className="flex items-center gap-3 text-sm">
+                  <span className="w-12 font-bold text-on-surface shrink-0">{star} ★</span>
+                  <div className="flex-1 h-2.5 bg-surface-container rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#e1a800] rounded-full transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="w-10 text-right text-xs font-semibold text-on-surface-variant">
+                    {pct}%
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Interactive Write a Review Form */}
+          <div className="lg:col-span-7 rounded-2xl bg-surface-container-lowest p-5 shadow-[0_6px_0_#ffdadc] border border-surface-container">
+            <h3 className="font-bold text-on-surface text-base mb-3">Write a Review</h3>
+            {isLoggedIn ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setReviewError(null);
+                  setReviewSuccess(null);
+                  if (reviewComment.trim().length < 2) {
+                    setReviewError("Please write at least 2 characters in your review.");
+                    return;
+                  }
+                  setSubmittingReview(true);
+                  try {
+                    const created = await api.createReview(
+                      product.id,
+                      reviewRating,
+                      reviewComment.trim()
+                    );
+                    setReviews((prev) => [created, ...prev]);
+                    setProduct((prev: any) =>
+                      prev
+                        ? {
+                            ...prev,
+                            rating: created.average_rating ?? prev.rating,
+                            review_count: created.review_count ?? (prev.review_count || 0) + 1,
+                          }
+                        : prev
+                    );
+                    setReviewComment("");
+                    setReviewRating(5);
+                    setReviewSuccess("Thank you! Your review has been published.");
+                  } catch (err: any) {
+                    setReviewError(err?.message || "Failed to submit review.");
+                  } finally {
+                    setSubmittingReview(false);
+                  }
+                }}
+                className="space-y-3"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-on-surface-variant">Your Rating:</span>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setReviewRating(star)}
+                        aria-label={`Rate ${star} stars`}
+                        className={`text-2xl leading-none transition-transform hover:scale-110 cursor-pointer ${
+                          star <= reviewRating ? "text-[#e1a800]" : "text-outline-variant"
+                        }`}
+                      >
+                        ★
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <textarea
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  rows={3}
+                  placeholder="Share how this worked for your child (fit, material, play value)..."
+                  className="w-full rounded-xl border border-outline-variant/60 bg-surface-container-low px-3.5 py-2.5 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-[#00668a]"
+                />
+
+                {reviewError && (
+                  <p className="text-xs font-bold text-[#fe7488]">{reviewError}</p>
+                )}
+                {reviewSuccess && (
+                  <p className="text-xs font-bold text-[#00668a]">{reviewSuccess}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submittingReview}
+                  className="px-5 py-2.5 rounded-full bg-[#00668a] text-white font-bold text-sm shadow-[0_4px_0_#004965] active:translate-y-[1px] active:shadow-[0_2px_0_#004965] transition-all cursor-pointer disabled:opacity-60"
+                >
+                  {submittingReview ? "Submitting..." : "Submit Review"}
+                </button>
+              </form>
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface-container-low p-4 rounded-xl">
+                <p className="text-sm text-on-surface-variant">
+                  Sign in as a parent to share your review and rating.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => router.push(`/login?next=${encodeURIComponent(pathname || "/")}`)}
+                  className="px-4 py-2 rounded-full bg-[#00668a] text-white font-bold text-xs shadow-[0_3px_0_#004965] cursor-pointer shrink-0"
+                >
+                  Sign In to Review
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         {reviews.length > 0 ? (
@@ -379,20 +527,23 @@ export default function ProductDetailPage() {
             {reviews.map((rev) => (
               <div
                 key={rev.id}
-                className="rounded-2xl bg-surface-container-lowest p-5 shadow-[0_4px_0_#bdc8d1] space-y-2.5 flex flex-col justify-between"
+                className="rounded-2xl bg-surface-container-lowest p-5 shadow-[0_6px_0_#c4e7ff] border border-surface-container space-y-2.5 flex flex-col justify-between"
               >
                 <div>
-                  <div className="text-tertiary text-sm">
-                    {"⭐".repeat(Math.min(rev.rating || 5, 5))}
+                  <div className="text-[#e1a800] text-sm tracking-wider">
+                    {"★".repeat(Math.min(rev.rating || 5, 5))}
+                    <span className="text-outline-variant">
+                      {"★".repeat(Math.max(0, 5 - Math.min(rev.rating || 5, 5)))}
+                    </span>
                   </div>
                   <p className="mt-2 font-body-md text-body-md text-on-surface-variant italic leading-relaxed">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
                 </div>
                 <div className="flex items-center gap-2 pt-2 border-t border-surface-container-high">
-                  <Icon name="check_circle" size={18} className="text-primary" />
+                  <Icon name="check_circle" size={18} className="text-[#00668a]" />
                   <span className="font-label-sm text-label-sm text-on-surface-variant font-bold">
-                    Customer Review
+                    {rev.reviewer_name || "Verified Parent"}
                   </span>
                 </div>
               </div>
@@ -400,7 +551,7 @@ export default function ProductDetailPage() {
           </div>
         ) : (
           <p className="font-body-md text-body-md text-on-surface-variant">
-            No customer reviews yet for this product.
+            No customer reviews yet for this product. Be the first to review!
           </p>
         )}
       </div>

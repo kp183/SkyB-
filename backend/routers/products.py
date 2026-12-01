@@ -1,5 +1,12 @@
 from typing import Optional, List, Any
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from collections import defaultdict
+import os
+import re
+import json
+import time
+import base64
+from io import BytesIO
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy import func, or_, case, cast, String
 from sqlalchemy.orm import Session
@@ -10,6 +17,7 @@ from backend.models.order import OrderItem
 from backend.models.review import Review
 from backend.schemas.product import ProductCreate, ProductUpdate, ProductResponse
 from backend.dependencies import require_admin_user, success_response, error_response
+from backend.services.groq_client import groq_vision
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
@@ -250,6 +258,7 @@ def get_product(id: int, db: Session = Depends(get_db)):
 @router.post("", dependencies=[Depends(require_admin_user)])
 def create_product(req: ProductCreate, db: Session = Depends(get_db)):
     """Admin-only: Create a new product."""
+    resolved_image = (req.image_url or "").strip() or "/images/products/clothing_1.jpg"
     product = Product(
         name=req.name,
         description=req.description,
@@ -265,8 +274,10 @@ def create_product(req: ProductCreate, db: Session = Depends(get_db)):
         min_price=req.min_price,
         max_price=req.max_price,
         stock_qty=req.stock_qty,
-        image_url=req.image_url,
+        image_url=resolved_image,
         safety_tags=req.safety_tags,
+        safety_score=req.safety_score if req.safety_score in ("Good", "Medium", "Low") else "Good",
+        safety_summary=req.safety_summary,
     )
     db.add(product)
     db.commit()
@@ -300,3 +311,171 @@ def delete_product(id: int, db: Session = Depends(get_db)):
     db.delete(product)
     db.commit()
     return success_response({"message": f"Product {id} deleted successfully"})
+
+
+_VISUAL_KEYWORDS = [
+    ("romper", "Baby Clothing"),
+    ("onesie", "Baby Clothing"),
+    ("frock", "Girls Clothing"),
+    ("dress", "Girls Clothing"),
+    ("shirt", "Boys Clothing"),
+    ("tshirt", "Boys Clothing"),
+    ("jacket", "Winter Wear"),
+    ("hoodie", "Winter Wear"),
+    ("shoes", "Footwear"),
+    ("bootie", "Footwear"),
+    ("sandal", "Footwear"),
+    ("diaper", "Diapers & Care"),
+    ("wipe", "Diapers & Care"),
+    ("lotion", "Bath & Skin"),
+    ("shampoo", "Bath & Skin"),
+    ("soap", "Bath & Skin"),
+    ("bottle", "Feeding"),
+    ("bib", "Feeding"),
+    ("sippy", "Feeding"),
+    ("stroller", "Gear & Travel"),
+    ("carrier", "Gear & Travel"),
+    ("crib", "Nursery"),
+    ("blanket", "Nursery"),
+    ("blocks", "Toys"),
+    ("wooden", "Toys"),
+    ("puzzle", "Toys"),
+    ("teddy", "Toys"),
+    ("plush", "Toys"),
+    ("toy", "Toys"),
+    ("book", "Books & Learning"),
+    ("backpack", "School & Bags"),
+]
+
+
+def _extract_groq_visual_keywords(image_b64: str, mime_type: str) -> Optional[dict]:
+    if not image_b64:
+        return None
+    data_url = image_b64 if image_b64.startswith("data:") else f"data:{mime_type or 'image/jpeg'};base64,{image_b64}"
+    prompt = (
+        "Identify the kids or baby product in this image. "
+        "Reply ONLY with valid JSON: {\"keywords\": \"1-3 short search words\", \"category\": \"short category name\"}."
+    )
+    text = groq_vision(prompt, data_url, temperature=0.2, max_tokens=120)
+    if not text:
+        return None
+    try:
+        m = re.search(r"\{.*\}", text, re.DOTALL)
+        if m:
+            parsed = json.loads(m.group(0))
+            if parsed.get("keywords"):
+                return {
+                    "keywords": str(parsed["keywords"]).strip()[:60],
+                    "detected_category": str(parsed.get("category") or "General"),
+                    "source": "groq_vision",
+                }
+    except Exception:
+        pass
+    return None
+
+
+def _color_heuristic_keywords(image_b64: str) -> tuple[str, str]:
+    try:
+        from PIL import Image
+        clean_b64 = image_b64.split(",", 1)[1] if "," in image_b64 else image_b64
+        raw = base64.b64decode(clean_b64)
+        img = Image.open(BytesIO(raw)).convert("RGB").resize((16, 16))
+        pixels = list(img.getdata())
+        r = sum(p[0] for p in pixels) / len(pixels)
+        g = sum(p[1] for p in pixels) / len(pixels)
+        b = sum(p[2] for p in pixels) / len(pixels)
+        if r > g + 25 and r > b + 20:
+            return ("frock", "Girls Clothing")
+        if b > r + 20 and b > g + 10:
+            return ("romper", "Baby Clothing")
+        if g > r + 15 and g > b + 15:
+            return ("organic", "Baby Essentials")
+        if r > 170 and g > 140 and b < 120:
+            return ("wooden", "Toys")
+    except Exception:
+        pass
+    return ("toy", "Toys")
+
+
+_MAX_VISUAL_SEARCH_BYTES = 5 * 1024 * 1024  # 5 MB
+_visual_search_attempts: dict[str, list[float]] = defaultdict(list)
+
+
+def _check_visual_search_rate_limit(client_ip: str, max_requests: int = 15, window_seconds: int = 60) -> None:
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return
+    now = time.time()
+    attempts = [t for t in _visual_search_attempts[client_ip] if now - t < window_seconds]
+    if len(attempts) >= max_requests:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many visual search requests. Please wait a minute and try again.",
+        )
+    attempts.append(now)
+    _visual_search_attempts[client_ip] = attempts
+
+
+@router.post("/visual-search")
+async def visual_search_products(request: Request, db: Session = Depends(get_db)):
+    """Extract product keywords/category from an uploaded image (Vision API + offline fallback)."""
+    client_ip = request.client.host if request.client else "unknown"
+    _check_visual_search_rate_limit(client_ip)
+
+    filename = ""
+    content_type = "image/jpeg"
+    image_base64 = ""
+
+    raw_body = await request.body()
+    if len(raw_body) > int(_MAX_VISUAL_SEARCH_BYTES * 1.45):
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Image payload exceeds the 5 MB maximum limit.",
+        )
+
+    req_ct = (request.headers.get("content-type") or "").lower()
+    if "application/json" in req_ct:
+        data = json.loads(raw_body.decode("utf-8"))
+        filename = str(data.get("filename") or "")
+        content_type = str(data.get("content_type") or "image/jpeg")
+        image_base64 = str(data.get("image_base64") or "")
+        if image_base64:
+            clean_b64 = image_base64.split(",", 1)[1] if "," in image_base64 else image_base64
+            if (len(clean_b64) * 3) // 4 > _MAX_VISUAL_SEARCH_BYTES:
+                raise HTTPException(
+                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    detail="Image exceeds the 5 MB maximum limit.",
+                )
+    else:
+        m_name = re.search(rb'filename="([^"]+)"', raw_body)
+        if m_name:
+            filename = m_name.group(1).decode("utf-8", errors="ignore")
+
+    # 1. Try Groq Vision if GROQ_API_KEY + image provided
+    vision_res = _extract_groq_visual_keywords(image_base64, content_type)
+    if vision_res:
+        return success_response(vision_res)
+
+    # 2. Smart filename keyword match
+    lower_name = re.sub(r"[^a-z0-9]+", " ", filename.lower())
+    for kw, cat in _VISUAL_KEYWORDS:
+        if kw in lower_name:
+            return success_response({
+                "keywords": kw,
+                "detected_category": cat,
+                "source": "filename",
+            })
+
+    # 3. Color/image heuristic fallback
+    kw, cat = _color_heuristic_keywords(image_base64)
+    exists = db.query(Product).filter(
+        or_(Product.name.ilike(f"%{kw}%"), Product.description.ilike(f"%{kw}%"))
+    ).first()
+    if not exists:
+        kw = "baby"
+        cat = "Baby Essentials"
+
+    return success_response({
+        "keywords": kw,
+        "detected_category": cat,
+        "source": "visual_heuristic",
+    })

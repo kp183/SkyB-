@@ -1,15 +1,13 @@
 """
 Safety-First Product Badge Service (P0 Feature)
-Logic: NLP keyword extraction + optional Gemini LLM summary.
+Logic: NLP keyword extraction + optional Groq LLM summary.
 Caches safety_score and safety_summary on products table.
 """
 
-import os
-from typing import Dict, Any, List
+from typing import Dict, Any
 from sqlalchemy.orm import Session
 from backend.models.product import Product
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", os.getenv("LLM_API_KEY"))
+from backend.services.groq_client import groq_chat
 
 SAFETY_KEYWORDS = {
     "choking": ("Low", "Warning: Contains small parts that may pose a choking hazard for children under 3 years."),
@@ -56,21 +54,21 @@ def get_or_generate_safety_badge(db: Session, product: Product) -> Dict[str, Any
                 if kw not in detected_tags:
                     detected_tags.append(kw.title())
 
-    # Optional LLM enrichment
-    if GEMINI_API_KEY and GEMINI_API_KEY not in ["your_gemini_api_key", "your_gemini_or_llm_api_key"]:
-        try:
-            import google.generativeai as genai
-            genai.configure(api_key=GEMINI_API_KEY)
-            model = genai.GenerativeModel("gemini-1.5-flash")
-            prompt = (
-                f"Analyze this kids' product for safety: Name: '{product.name}', Category: {product.category_id}, "
-                f"Description: '{product.description}'. Provide a concise 1-2 line safety summary for parents."
-            )
-            response = model.generate_content(prompt)
-            if response and response.text:
-                summary = response.text.strip()
-        except Exception:
-            pass
+    # Optional Groq LLM enrichment
+    prompt = (
+        f"Analyze this kids' product for safety: Name: '{product.name}', Category: {product.category_id}, "
+        f"Description: '{product.description}'. Provide a concise 1-2 line safety summary for parents."
+    )
+    ai_summary = groq_chat(
+        [
+            {"role": "system", "content": "You summarize child product safety clearly and concisely for parents."},
+            {"role": "user", "content": prompt},
+        ],
+        temperature=0.3,
+        max_tokens=400,
+    )
+    if ai_summary:
+        summary = ai_summary
 
     # Cache on product record
     product.safety_score = score

@@ -1,9 +1,11 @@
 import os
 import sys
+from pathlib import Path
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from dotenv import load_dotenv
 
@@ -34,15 +36,48 @@ app = FastAPI(
 )
 
 # CORS Configuration
-origins = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+origins = [
+    o.strip().rstrip("/")
+    for o in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+    if o.strip()
+]
+frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+if frontend_url and frontend_url not in origins:
+    origins.append(frontend_url)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins if origins != ["*"] else ["*"],
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://.*\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.on_event("startup")
+def auto_seed_empty_db():
+    """Automatically seed catalog & demo data on startup if the database is empty."""
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return
+    try:
+        from backend.db import SessionLocal, engine, Base
+        from backend.models.product import Product
+        Base.metadata.create_all(bind=engine)
+        db = SessionLocal()
+        try:
+            if db.query(Product).count() == 0:
+                from backend.seed import seed_database
+                seed_database()
+                try:
+                    from scripts.report.setup_demo_data import setup_demo_data
+                    setup_demo_data()
+                except Exception:
+                    pass
+        finally:
+            db.close()
+    except Exception as exc:
+        print(f"[STARTUP-SEED-WARN] Auto-seed check skipped: {exc}")
 
 
 # Global Exception Handlers enforcing standard JSON shape: { "data": ..., "error": ... }
@@ -73,8 +108,10 @@ def health_check():
 # Register all routers
 app.include_router(auth_router)
 app.include_router(products_router)
+app.include_router(products_router, prefix="/api")
 app.include_router(categories_router)
 app.include_router(reviews_router)
+app.include_router(reviews_router, prefix="/api")
 app.include_router(cart_router)
 app.include_router(wishlist_router)
 app.include_router(bargain_router)
@@ -83,6 +120,11 @@ app.include_router(ai_features_router)
 app.include_router(admin_router)
 app.include_router(children_router)
 app.include_router(coupons_router)
+
+# Serve runtime-uploaded admin product photos & AI studio variations directly
+_uploads_dir = Path(__file__).resolve().parent.parent / "frontend" / "public" / "images" / "products" / "uploads"
+_uploads_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/images/products/uploads", StaticFiles(directory=str(_uploads_dir)), name="product_uploads")
 
 
 if __name__ == "__main__":
