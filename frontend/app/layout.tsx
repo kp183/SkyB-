@@ -7,6 +7,7 @@ import BottomNav from "@/components/BottomNav";
 import SkyBotSheet from "@/components/SkyBotSheet";
 import SplashLogo from "@/components/SplashLogo";
 import { SkyBotProvider } from "@/context/SkyBotContext";
+import { Analytics } from "@vercel/analytics/next";
 
 const quicksand = Quicksand({
   subsets: ["latin"],
@@ -109,6 +110,7 @@ export default function RootLayout({
           {/* Global SkyBot negotiation drawer/sheet */}
           <SkyBotSheet />
         </SkyBotProvider>
+        <Analytics />
       </body>
     </html>
   );
