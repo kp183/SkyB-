@@ -3,11 +3,24 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
+import {
+  clearStoredLiveAddress,
+  detectLiveAddress,
+  getStoredLiveAddress,
+  LiveAddress,
+} from "@/lib/location";
 import Icon from "@/components/Icon";
 
 export default function CheckoutPage() {
   const [cart, setCart] = useState<any>(null);
   const [address, setAddress] = useState("");
+  const [streetAddress, setStreetAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [geoState, setGeoState] = useState("");
+  const [pincode, setPincode] = useState("");
+  const [autoFilledFromLocation, setAutoFilledFromLocation] = useState(false);
+  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
+  const [locationMsg, setLocationMsg] = useState<string | null>(null);
   const [addressError, setAddressError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -18,7 +31,38 @@ export default function CheckoutPage() {
   const [paymentResult, setPaymentResult] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const applyLiveAddress = (live: LiveAddress) => {
+    setStreetAddress(live.streetAddress || "");
+    setCity(live.city || "");
+    setGeoState(live.state || "");
+    setPincode(live.pincode || "");
+    const combined = [live.streetAddress, live.city, live.state, live.pincode]
+      .filter(Boolean)
+      .join(", ");
+    setAddress(combined || live.formattedAddress || "");
+    setAutoFilledFromLocation(true);
+    setAddressError(null);
+  };
+
+  const syncStructuredAddress = (
+    nextStreet: string,
+    nextCity: string,
+    nextState: string,
+    nextPin: string
+  ) => {
+    const combined = [nextStreet.trim(), nextCity.trim(), nextState.trim(), nextPin.trim()]
+      .filter(Boolean)
+      .join(", ");
+    setAddress(combined);
+    if (addressError) setAddressError(null);
+  };
+
   useEffect(() => {
+    const stored = getStoredLiveAddress();
+    if (stored && (stored.streetAddress || stored.city || stored.pincode)) {
+      applyLiveAddress(stored);
+    }
+
     async function loadCart() {
       try {
         const data = await api.getCart();
@@ -204,18 +248,143 @@ export default function CheckoutPage() {
               noValidate
               className="rounded-2xl bg-surface-container-lowest p-4 sm:p-6 shadow-[0_8px_0_#bdc8d1] space-y-4"
             >
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary shrink-0">
-                  <Icon name="location_on" size={18} />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+                    <Icon name="location_on" size={18} />
+                  </div>
+                  <h2 className="text-base sm:text-lg font-bold text-on-surface">
+                    1. Delivery Address
+                  </h2>
                 </div>
-                <h2 className="text-base sm:text-lg font-bold text-on-surface">
-                  1. Delivery Address
-                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setLocationMsg(null);
+                      setIsDetectingLocation(true);
+                      try {
+                        const detected = await detectLiveAddress();
+                        applyLiveAddress(detected);
+                      } catch (err: any) {
+                        setLocationMsg(err?.message || "Unable to detect location.");
+                      } finally {
+                        setIsDetectingLocation(false);
+                      }
+                    }}
+                    disabled={isDetectingLocation}
+                    className="px-3 py-1.5 rounded-full bg-[#e6eeff] hover:bg-[#dce7ff] text-[#00668a] text-xs font-bold shadow-[0_2px_0_#bdc8d1] cursor-pointer disabled:opacity-60"
+                  >
+                    {isDetectingLocation ? "Detecting..." : "📍 Fetch Live Location"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearStoredLiveAddress();
+                      setStreetAddress("");
+                      setCity("");
+                      setGeoState("");
+                      setPincode("");
+                      setAddress("");
+                      setAutoFilledFromLocation(false);
+                      setLocationMsg(null);
+                    }}
+                    className="px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold cursor-pointer"
+                  >
+                    Clear &amp; Enter Manually
+                  </button>
+                </div>
               </div>
+
+              {autoFilledFromLocation && (
+                <div className="rounded-xl bg-[#eaf6fd] border border-[#c4e7ff] px-3.5 py-2.5 text-xs font-semibold text-[#004965]">
+                  Auto-filled from your current location — please verify your address or clear to enter manually.
+                </div>
+              )}
+
+              {locationMsg && (
+                <div className="rounded-xl bg-error-container px-3.5 py-2 text-xs font-bold text-on-error-container">
+                  {locationMsg}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-on-surface-variant mb-1">
+                    Street / Locality / Flat
+                  </label>
+                  <input
+                    type="text"
+                    value={streetAddress}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setStreetAddress(val);
+                      syncStructuredAddress(val, city, geoState, pincode);
+                    }}
+                    placeholder="House / Flat, Street, Locality"
+                    className="w-full rounded-xl border border-surface-container-high px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-on-surface-variant mb-1">
+                    City
+                  </label>
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCity(val);
+                      syncStructuredAddress(streetAddress, val, geoState, pincode);
+                    }}
+                    placeholder="City"
+                    className="w-full rounded-xl border border-surface-container-high px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface-variant mb-1">
+                      State
+                    </label>
+                    <input
+                      type="text"
+                      value={geoState}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setGeoState(val);
+                        syncStructuredAddress(streetAddress, city, val, pincode);
+                      }}
+                      placeholder="State"
+                      className="w-full rounded-xl border border-surface-container-high px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-on-surface-variant mb-1">
+                      Pincode
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={6}
+                      value={pincode}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, "");
+                        setPincode(val);
+                        syncStructuredAddress(streetAddress, city, geoState, val);
+                      }}
+                      placeholder="6-digit PIN"
+                      className="w-full rounded-xl border border-surface-container-high px-3 py-2 text-xs sm:text-sm text-on-surface focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div>
+                <label className="block text-xs font-bold text-on-surface-variant mb-1">
+                  Full Delivery Address
+                </label>
                 <textarea
                   id="checkout-address-input"
-                  rows={3}
+                  rows={2}
                   value={address}
                   onChange={(e) => {
                     setAddress(e.target.value);
