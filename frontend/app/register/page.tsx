@@ -4,11 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import Icon from "@/components/Icon";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string }>({});
@@ -135,9 +137,9 @@ export default function RegisterPage() {
             <label className="block font-label-md text-label-md text-on-surface mb-1 font-bold">
               Password (6+ characters)
             </label>
-            <div className="relative">
+            <div className="relative flex items-center">
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
@@ -145,14 +147,23 @@ export default function RegisterPage() {
                 }}
                 required
                 placeholder="••••••••"
-                className={`w-full h-12 rounded-full border pl-11 pr-4 font-body-md text-body-md text-on-surface focus:outline-none bg-surface-container-low ${fieldErrors.password
+                className={`w-full h-12 rounded-full border pl-11 pr-11 font-body-md text-body-md text-on-surface focus:outline-none bg-surface-container-low ${fieldErrors.password
                   ? "border-secondary bg-secondary-fixed/20"
                   : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
                   }`}
               />
-              <div className="absolute left-3.5 top-3.5 text-on-surface-variant pointer-events-none">
+              <div className="absolute left-3.5 text-on-surface-variant pointer-events-none flex items-center">
                 <Icon name="key" size={20} />
               </div>
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                tabIndex={-1}
+                className="absolute right-3.5 text-on-surface-variant hover:text-[#00668a] flex items-center justify-center p-1 cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
             {fieldErrors.password && (
               <p className="mt-1 font-label-sm text-[11px] font-bold text-secondary">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import Icon from "@/components/Icon";
+import { Eye, EyeOff } from "lucide-react";
 
 const SHOW_DEMO_SWITCHER = process.env.NEXT_PUBLIC_DEMO_SWITCHER === "1";
 const DEMO_CUSTOMER_EMAIL = process.env.NEXT_PUBLIC_DEMO_CUSTOMER_EMAIL || "";
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState<"customer" | "admin" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -203,14 +205,14 @@ export default function LoginPage() {
             <div className="relative flex items-center">
               <input
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
                   if (fieldErrors.password) setFieldErrors({ ...fieldErrors, password: "" });
                 }}
                 required
-                className={`w-full h-12 rounded-full border pl-11 pr-4 text-xs sm:text-sm text-on-surface focus:outline-none bg-surface-container-low ${
+                className={`w-full h-12 rounded-full border pl-11 pr-11 text-xs sm:text-sm text-on-surface focus:outline-none bg-surface-container-low ${
                   fieldErrors.password
                     ? "border-secondary bg-secondary-fixed/20"
                     : "border-surface-container-high focus:border-primary shadow-[0_2px_0_#bdc8d1]"
@@ -220,6 +222,15 @@ export default function LoginPage() {
               <span className="absolute left-3.5 text-on-surface-variant pointer-events-none flex items-center">
                 <Icon name="key" size={18} />
               </span>
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                tabIndex={-1}
+                className="absolute right-3.5 text-on-surface-variant hover:text-[#00668a] flex items-center justify-center p-1 cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
             {fieldErrors.password && (
               <p className="mt-1 text-[11px] font-bold text-secondary">
