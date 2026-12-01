@@ -36,6 +36,7 @@ function CartItemRow({
             alt={item.product_name || "Cart item"}
             width={70}
             height={70}
+            unoptimized
             className="h-full w-full object-contain"
             onError={() => setImgSrc("/catalog/general.svg")}
           />

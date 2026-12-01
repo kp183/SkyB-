@@ -20,6 +20,10 @@ class ProductBase(BaseModel):
     stock_qty: int = Field(0, ge=0)
     image_url: Optional[str] = None
     safety_tags: Optional[List[str]] = None
+    safety_score: Optional[str] = None
+    safety_summary: Optional[str] = None
+    safety_score: Optional[str] = None
+    safety_summary: Optional[str] = None
 
 
 class ProductCreate(ProductBase):
@@ -43,6 +47,8 @@ class ProductUpdate(BaseModel):
     stock_qty: Optional[int] = Field(None, ge=0)
     image_url: Optional[str] = None
     safety_tags: Optional[List[str]] = None
+    safety_score: Optional[str] = None
+    safety_summary: Optional[str] = None
 
 
 class ProductResponse(ProductBase):

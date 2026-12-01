@@ -213,13 +213,24 @@ export const api = {
     });
   },
 
+  // Visual Camera Search
+  async visualSearch(payload: { filename: string; content_type: string; image_base64: string }) {
+    return request<{ keywords: string; detected_category: string; source: string }>(
+      "/api/products/visual-search",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
   // Reviews
   async getReviews(productId: number) {
-    return request<any[]>(`/products/${productId}/reviews`);
+    return request<any[]>(`/api/products/${productId}/reviews`);
   },
 
   async createReview(productId: number, rating: number, comment: string) {
-    return request<any>(`/products/${productId}/reviews`, {
+    return request<any>(`/api/products/${productId}/reviews`, {
       method: "POST",
       body: JSON.stringify({ rating, comment }),
     });
@@ -400,6 +411,57 @@ export const api = {
 
   async getAdminCustomers() {
     return request<any[]>("/admin/customers");
+  },
+
+  async uploadAdminProductImage(payload: { content_type: string; image_base64: string }) {
+    return request<{ original_url: string }>("/admin/products/upload-image", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getAdminImageSuggestions(payload: {
+    original_url: string;
+    product_name?: string;
+    description?: string;
+  }) {
+    return request<{
+      suggestions: { id: number; style_name: string; caption: string; image_url: string }[];
+    }>("/admin/products/ai-image-suggestions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getAdminProductAutofill(payload: {
+    product_name: string;
+    age_group?: string;
+    price: number;
+  }) {
+    return request<{
+      description: string;
+      safety_score: "Good" | "Medium" | "Low";
+      safety_tags: string[];
+      safety_summary: string;
+      recommended_min_floor: number;
+      floor_rationale: string;
+    }>("/admin/products/ai-autofill", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getAdminGrowthInsights() {
+    return request<{
+      insights: {
+        id: string;
+        title: string;
+        metric: string;
+        action: string;
+        cta_label: string;
+        cta_href: string;
+      }[];
+    }>("/admin/products/ai-growth-insights");
   },
 
   async getCoupons() {

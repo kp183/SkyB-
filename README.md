@@ -278,3 +278,15 @@ This project is developed as an academic requirement for Haribhai V. Desai Colle
 
 ### Demo Role Switcher (Development / Faculty Evaluation Only)
 One-click Customer/Admin demo login and role-switcher buttons are **disabled by default**. To enable them locally, set `NEXT_PUBLIC_DEMO_SWITCHER=1` along with `NEXT_PUBLIC_DEMO_CUSTOMER_EMAIL`, `NEXT_PUBLIC_DEMO_CUSTOMER_PASSWORD`, `NEXT_PUBLIC_DEMO_ADMIN_EMAIL`, and `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD` in `frontend/.env.local`.
+
+---
+
+### Render Deployment Environment Variables (Single AI Key + SMTP)
+Set the following environment variables in your Render backend service. **`GROQ_API_KEY` is the single AI key needed** on Render — it powers the Welcome Email writer, SkyBot Bargain Assistant, Camera Visual Search, and Safety Badge summaries (each with deterministic offline fallbacks):
+- `GROQ_API_KEY` — Single Groq API key (`llama-3.1-8b-instant` / `openai/gpt-oss-20b` for text; `meta-llama/llama-4-scout-17b-16e-instruct` for vision).
+- `SMTP_HOST` — SMTP server hostname (e.g. `smtp.gmail.com`).
+- `SMTP_PORT` — STARTTLS port (e.g. `587`).
+- `SMTP_USER` — SMTP login email address.
+- `SMTP_PASS` — SMTP password or Gmail App Password.
+- `SMTP_FROM` — Sender display address (e.g. `"skyB <you@gmail.com>"`).
+- `FRONTEND_URL` — Deployed Vercel frontend URL used in the email CTA button (defaults to `http://localhost:3000`).

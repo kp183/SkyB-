@@ -15,6 +15,7 @@ const cspHeader = `
 
 const nextConfig: NextConfig = {
   images: {
+    dangerouslyAllowSVG: true,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
@@ -53,10 +54,18 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
+    const backendUrl =
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "http://127.0.0.1:8000";
     return [
       {
         source: "/__fixture/:path*",
         destination: "/fixture/:path*",
+      },
+      {
+        source: "/images/products/uploads/:path*",
+        destination: `${backendUrl}/images/products/uploads/:path*`,
       },
     ];
   },

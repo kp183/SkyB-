@@ -90,8 +90,8 @@ export default function TrackOrderPage({ params }: TrackOrderPageProps) {
                   {order?.status === "pending_payment"
                     ? "PAYMENT PENDING"
                     : order?.status
-                    ? order.status.replace("_", " ").toUpperCase()
-                    : "PLACED"}
+                      ? order.status.replace("_", " ").toUpperCase()
+                      : "PLACED"}
                 </span>
               </div>
               <h1 className="font-headline-lg text-headline-lg text-primary font-bold tracking-tight">
@@ -241,6 +241,7 @@ export default function TrackOrderPage({ params }: TrackOrderPageProps) {
                               alt={item.product.name || "Product"}
                               width={80}
                               height={80}
+                              unoptimized
                               className="w-full h-full object-cover"
                             />
                           ) : (

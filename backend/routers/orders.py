@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from backend.db import get_db
 from backend.models.order import Order, OrderItem
 from backend.models.cart import CartItem
+from backend.models.product import Product
 from backend.models.user import User
 from backend.schemas.order import (
     CheckoutRequest,
@@ -165,9 +166,19 @@ def mock_pay(
                 detail=f"Insufficient stock for '{pname}' (available: {avail}, requested: {item.quantity})",
             )
 
-    # Decrement stock_qty and mark order placed in the same transaction
+    # Atomic conditional stock_qty decrement in the same transaction
     for item in order.items:
-        item.product.stock_qty = max(0, item.product.stock_qty - item.quantity)
+        rows_updated = (
+            db.query(Product)
+            .filter(Product.id == item.product_id, Product.stock_qty >= item.quantity)
+            .update({Product.stock_qty: Product.stock_qty - item.quantity}, synchronize_session=False)
+        )
+        if rows_updated == 0:
+            db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Insufficient stock for Product #{item.product_id}",
+            )
 
     order.status = "placed"
 

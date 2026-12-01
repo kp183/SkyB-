@@ -5,13 +5,11 @@ Never lets final price go below product.min_price.
 Capped at 3 rounds max.
 """
 
-import os
 from typing import Dict, Any
 from sqlalchemy.orm import Session
 from backend.models.bargain import BargainSession, BargainOffer
 from backend.models.product import Product
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", os.getenv("LLM_API_KEY"))
+from backend.services.groq_client import groq_chat
 
 
 def generate_bargain_message(
@@ -24,7 +22,7 @@ def generate_bargain_message(
 ) -> str:
     """
     Generates a polite, natural negotiation message.
-    Uses Gemini LLM API if configured; otherwise uses intelligent fallback templates.
+    Uses shared Groq LLM client if configured; otherwise uses intelligent fallback templates.
     """
     if is_accepted:
         return f"Deal! I can accept ₹{offer_price:.2f} for the {product_name}. Let's add it to your cart!"
@@ -35,23 +33,22 @@ def generate_bargain_message(
             f"I cannot go any lower than this!"
         )
 
-    # Try Gemini API if key is present
-    if GEMINI_API_KEY and GEMINI_API_KEY not in ["your_gemini_api_key", "your_gemini_or_llm_api_key"]:
-        try:
-            import google.generativeai as genai
-            genai.configure(api_key=GEMINI_API_KEY)
-            model = genai.GenerativeModel("gemini-1.5-flash")
-            prompt = (
-                f"You are a friendly shop assistant for 'SkyB', an e-commerce store for kids' products. "
-                f"A customer offered ₹{offer_price:.2f} for '{product_name}'. "
-                f"Our counter-offer is ₹{counter_price:.2f} (Round {round_number} of 3). "
-                f"Write a warm, concise 1-2 sentence response presenting this counter-offer."
-            )
-            response = model.generate_content(prompt)
-            if response and response.text:
-                return response.text.strip()
-        except Exception:
-            pass
+    prompt = (
+        f"You are SkyBot, a friendly shopping assistant for 'skyB', an e-commerce store for kids' products. "
+        f"A parent offered ₹{offer_price:.2f} for '{product_name}'. "
+        f"Our exact counter-offer price is ₹{counter_price:.2f} (Round {round_number} of 3). "
+        f"Write a warm, concise 1-2 sentence reply presenting ₹{counter_price:.2f} clearly without changing the number."
+    )
+    ai_reply = groq_chat(
+        [
+            {"role": "system", "content": "You are SkyBot, a warm parent-friendly shopping assistant."},
+            {"role": "user", "content": prompt},
+        ],
+        temperature=0.6,
+        max_tokens=400,
+    )
+    if ai_reply:
+        return ai_reply
 
     # Deterministic fallback phrasing
     templates = [

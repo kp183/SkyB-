@@ -46,6 +46,7 @@ scripts/
 frontend/app/__fixture/
 frontend/app/fixture/
 frontend/scripts/
+frontend/public/images/products/uploads/*.jpg
 
 
 # IDE & OS

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import Icon from "@/components/Icon";
 import CategoryDrawer from "@/components/CategoryDrawer";
+import { SkyBCloudLogo } from "@/components/SplashLogo";
 import { useSkyBot } from "@/context/SkyBotContext";
 import {
   CATEGORIES,
@@ -46,6 +47,36 @@ export default function Navbar() {
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
   const [searchCategory, setSearchCategory] = useState("all");
+  const [isVisualSearching, setIsVisualSearching] = useState(false);
+  const visualInputRef = useRef<HTMLInputElement>(null);
+
+  const handleVisualFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsVisualSearching(true);
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Failed to read image"));
+        reader.readAsDataURL(file);
+      });
+      const res = await api.visualSearch({
+        filename: file.name,
+        content_type: file.type || "image/jpeg",
+        image_base64: base64,
+      });
+      const kw = res?.keywords || "baby";
+      setSearchQuery(kw);
+      setIsMobileSearchOpen(false);
+      router.push(`/category/all?q=${encodeURIComponent(kw)}`);
+    } catch {
+      router.push(`/category/all?q=baby`);
+    } finally {
+      setIsVisualSearching(false);
+      if (e.target) e.target.value = "";
+    }
+  };
 
   // Mega-menu state
   const [activeMenuTab, setActiveMenuTab] = useState<string | null>(null);
@@ -273,15 +304,10 @@ export default function Navbar() {
             {/* Centered skyB Logo */}
             <Link
               href="/"
-              className="flex items-center gap-1.5 group cursor-pointer focus:outline-none absolute left-1/2 -translate-x-1/2"
+              className="flex items-center group cursor-pointer focus:outline-none absolute left-1/2 -translate-x-1/2"
               id="brand-logo-mobile"
             >
-              <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-[0_2px_0_#004965]">
-                <Icon name="cloud" className="w-4 h-4 text-primary-container" />
-              </div>
-              <span className="font-headline-md text-[19px] font-bold text-primary tracking-tight">
-                skyB
-              </span>
+              <SkyBCloudLogo className="h-8 w-auto group-hover:scale-105 transition-transform" />
             </Link>
 
             {/* Right Group: Search, Bargain Bot, Cart with badge, Avatar */}
@@ -368,6 +394,16 @@ export default function Navbar() {
                   className="w-full bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none"
                   autoFocus
                 />
+                <button
+                  type="button"
+                  onClick={() => visualInputRef.current?.click()}
+                  disabled={isVisualSearching}
+                  aria-label="Visual Camera Search"
+                  title="Search by photo"
+                  className="text-primary hover:text-primary/80 cursor-pointer p-1 mr-1 disabled:opacity-50"
+                >
+                  <Icon name="photo_camera" className="w-4 h-4" />
+                </button>
                 <button type="submit" aria-label="Search" className="text-primary cursor-pointer p-1">
                   <Icon name="search" className="w-4 h-4" />
                 </button>
@@ -392,15 +428,10 @@ export default function Navbar() {
               {/* Logo (Links to "/" everywhere) */}
               <Link
                 href="/"
-                className="flex items-center gap-2 group cursor-pointer focus:outline-none"
+                className="flex items-center group cursor-pointer focus:outline-none"
                 id="brand-logo"
               >
-                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-[0_2px_0_#004965] group-hover:scale-105 transition-transform">
-                  <Icon name="cloud" className="w-5 h-5 text-primary-container" />
-                </div>
-                <span className="font-headline-md text-headline-md font-bold text-primary tracking-tight">
-                  skyB
-                </span>
+                <SkyBCloudLogo className="h-10 w-auto group-hover:scale-105 transition-transform" />
               </Link>
 
               {/* Pincode Deliver To (Desktop) */}
@@ -454,12 +485,33 @@ export default function Navbar() {
                 </select>
 
                 <input
+                  ref={visualInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleVisualFileChange}
+                  className="hidden"
+                  aria-label="Upload product photo for visual search"
+                />
+
+                <input
                   type="text"
                   placeholder="Search clothes, toys, feeding... (e.g. wooden blocks)"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full bg-transparent px-3 py-1 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none"
                 />
+
+                <button
+                  type="button"
+                  onClick={() => visualInputRef.current?.click()}
+                  disabled={isVisualSearching}
+                  aria-label="Visual Camera Search"
+                  title="Search by photo or camera"
+                  className="w-9 h-9 rounded-full bg-surface-container hover:bg-surface-container-high text-[#00668a] flex items-center justify-center shrink-0 mr-1.5 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  <Icon name={isVisualSearching ? "progress_activity" : "photo_camera"} className={`w-4 h-4 ${isVisualSearching ? "animate-spin" : ""}`} />
+                </button>
 
                 <button
                   type="submit"

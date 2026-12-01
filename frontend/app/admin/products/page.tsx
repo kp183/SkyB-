@@ -27,11 +27,26 @@ export default function AdminProductsPage() {
   const [safetySummary, setSafetySummary] = useState("Material and age details on every product.");
   const [safetyTagsText, setSafetyTagsText] = useState("Child Safe, Non-Toxic");
 
+  // AI Growth Advisor & Modal AI Tools state
+  const [growthInsights, setGrowthInsights] = useState<any[]>([]);
+  const [showGrowthAdvisor, setShowGrowthAdvisor] = useState(true);
+  const [isAdvisorCollapsed, setIsAdvisorCollapsed] = useState(false);
+  const [isAutofilling, setIsAutofilling] = useState(false);
+  const [floorRationale, setFloorRationale] = useState<string | null>(null);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [photoOptions, setPhotoOptions] = useState<
+    { id: string | number; label: string; caption?: string; image_url: string }[]
+  >([]);
+
   async function loadProducts() {
     setLoading(true);
     try {
-      const prods = await api.getProducts();
+      const [prods, growthRes] = await Promise.all([
+        api.getProducts({ sort: "newest", limit: 50 }),
+        api.getAdminGrowthInsights().catch(() => ({ insights: [] })),
+      ]);
       setProducts(prods || []);
+      setGrowthInsights(growthRes?.insights || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -117,11 +132,84 @@ export default function AdminProductsPage() {
     setMinPrice(550);
     setMaxPrice(799);
     setStockQty(20);
+    setImageUrl("/images/products/clothing_1.jpg");
     setSafetyScore("Good");
     setSafetySummary("Material and age details on every product.");
     setSafetyTagsText("Child Safe, Non-Toxic");
+    setFloorRationale(null);
+    setPhotoOptions([]);
     setFormError(null);
     setShowAddModal(true);
+  };
+
+  const handleAiAutofill = async () => {
+    if (!name.trim() || name.trim().length < 2) {
+      setFormError("Enter a Product Name first to run AI Auto-Fill.");
+      return;
+    }
+    setFormError(null);
+    setIsAutofilling(true);
+    try {
+      const res = await api.getAdminProductAutofill({
+        product_name: name.trim(),
+        age_group: ageGroup.trim() || "0-3m",
+        price: Number(price) > 0 ? Number(price) : 799,
+      });
+      setDescription(res.description);
+      setMinPrice(res.recommended_min_floor);
+      setFloorRationale(res.floor_rationale);
+      setSafetyScore(res.safety_score);
+      setSafetyTagsText((res.safety_tags || []).join(", "));
+      setSafetySummary(res.safety_summary);
+    } catch (err: any) {
+      setFormError(err?.message || "Failed to auto-fill with AI.");
+    } finally {
+      setIsAutofilling(false);
+    }
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setFormError(null);
+    setIsUploadingPhoto(true);
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Failed to read photo file"));
+        reader.readAsDataURL(file);
+      });
+      const uploaded = await api.uploadAdminProductImage({
+        content_type: file.type || "image/jpeg",
+        image_base64: base64,
+      });
+      const origUrl = uploaded.original_url;
+      setImageUrl(origUrl);
+      setPhotoOptions([
+        { id: "orig", label: "Original Upload", caption: "Uploaded seller photo", image_url: origUrl },
+      ]);
+
+      const studio = await api.getAdminImageSuggestions({
+        original_url: origUrl,
+        product_name: name.trim(),
+        description: description.trim(),
+      });
+      setPhotoOptions([
+        { id: "orig", label: "Original Upload", caption: "Uploaded seller photo", image_url: origUrl },
+        ...(studio.suggestions || []).map((s) => ({
+          id: s.id,
+          label: s.style_name,
+          caption: s.caption,
+          image_url: s.image_url,
+        })),
+      ]);
+    } catch (err: any) {
+      setFormError(err?.message || "Photo upload failed.");
+    } finally {
+      setIsUploadingPhoto(false);
+      if (e.target) e.target.value = "";
+    }
   };
 
   const openEditModal = (p: any) => {
@@ -182,12 +270,86 @@ export default function AdminProductsPage() {
         </button>
       </div>
 
+      {/* AI Growth & Sales Advisor Strip */}
+      {showGrowthAdvisor && growthInsights.length > 0 && (
+        <div
+          id="ai-growth-advisor"
+          className="rounded-2xl bg-surface-container-lowest p-4 sm:p-5 shadow-[0_6px_0_#c4e7ff] border border-[#c4e7ff] space-y-3"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#e1a800] text-white shadow-[0_2px_0_#795900]">
+                <Icon name="auto_awesome" size={18} />
+              </span>
+              <div>
+                <h2 className="font-bold text-on-surface text-base sm:text-lg">
+                  AI Growth &amp; Sales Advisor
+                </h2>
+                <p className="text-xs text-on-surface-variant">
+                  Live stock, SkyBot floor &amp; milestone campaign recommendations
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsAdvisorCollapsed((prev) => !prev)}
+                className="px-3 py-1 rounded-full bg-surface-container text-xs font-bold text-on-surface hover:bg-surface-container-high cursor-pointer"
+              >
+                {isAdvisorCollapsed ? "Expand" : "Collapse"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGrowthAdvisor(false)}
+                aria-label="Dismiss AI Growth Advisor"
+                className="p-1 text-on-surface-variant hover:text-on-surface cursor-pointer"
+              >
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+          </div>
+
+          {!isAdvisorCollapsed && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {growthInsights.map((card, idx) => (
+                <div
+                  key={card.id || idx}
+                  className="rounded-xl bg-surface-container-low p-3.5 border border-surface-container flex flex-col justify-between gap-2.5"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-sm text-[#00668a]">{card.title}</span>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#ffdea0] text-[#795900]">
+                        {card.metric}
+                      </span>
+                    </div>
+                    <p className="text-xs text-on-surface-variant leading-relaxed">
+                      {card.action}
+                    </p>
+                  </div>
+                  <Link
+                    href={card.cta_href || "/admin/coupons"}
+                    className={`inline-flex items-center justify-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full w-fit transition-all ${card.cta_href === "/admin/coupons"
+                      ? "bg-[#fe7488] text-white shadow-[0_2px_0_#730425]"
+                      : "bg-[#00668a] text-white shadow-[0_2px_0_#004965]"
+                      }`}
+                  >
+                    <span>{card.cta_label || "Take Action"}</span>
+                    <Icon name="arrow_forward" size={14} />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {loading ? (
         <div className="py-16 text-center font-body-md text-body-md text-on-surface-variant animate-pulse">
           Loading catalog...
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl bg-surface-container-lowest shadow-[0_8px_0_#bdc8d1] border border-surface-container-high">
+        <div id="inventory-table" className="overflow-x-auto rounded-2xl bg-surface-container-lowest shadow-[0_8px_0_#bdc8d1] border border-surface-container-high">
           <table className="w-full text-left font-body-sm text-body-sm">
             <thead className="border-b border-surface-container-high bg-surface-container-low font-label-sm text-label-sm font-bold uppercase tracking-wider text-on-surface-variant">
               <tr>
@@ -205,10 +367,11 @@ export default function AdminProductsPage() {
                   <td className="p-4 flex items-center gap-3">
                     <div className="h-12 w-12 rounded-lg bg-surface-container-low p-1 flex items-center justify-center shrink-0">
                       <Image
-                        src={p.image_url || "/stitch/rocket-shuttle.png"}
+                        src={p.image_url || "/images/products/clothing_1.jpg"}
                         alt={p.name || "Product image"}
                         width={44}
                         height={44}
+                        unoptimized
                         className="h-full w-full object-contain"
                       />
                     </div>
@@ -270,16 +433,82 @@ export default function AdminProductsPage() {
                 <span>{formError}</span>
               </div>
             )}
-            <form onSubmit={handleCreateProduct} className="space-y-3 font-body-sm text-body-sm">
+            <form onSubmit={handleCreateProduct} className="space-y-3 font-body-sm text-body-sm max-h-[75vh] overflow-y-auto pr-1">
               <div>
-                <label className="font-bold text-on-surface">Product Name</label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="font-bold text-on-surface">Product Name</label>
+                  <button
+                    type="button"
+                    onClick={handleAiAutofill}
+                    disabled={isAutofilling}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e1a800] text-white text-xs font-bold shadow-[0_3px_0_#795900] active:translate-y-[1px] active:shadow-[0_1px_0_#795900] transition-all cursor-pointer disabled:opacity-60"
+                  >
+                    <Icon name="auto_awesome" size={14} />
+                    <span>{isAutofilling ? "Generating..." : "✨ Auto-Fill Listing & Bargain Floor with AI"}</span>
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
+                  placeholder="e.g. Organic Cotton Starry Romper"
                   className="mt-1 w-full rounded-full border border-surface-container-high px-4 py-2 focus:border-primary focus:outline-none bg-surface-container-low shadow-[0_2px_0_#bdc8d1]"
                 />
+              </div>
+
+              {/* Product Photo Upload + 4-Card AI Studio Selector */}
+              <div className="rounded-xl bg-surface-container-low p-3 border border-surface-container-high space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="font-bold text-on-surface text-xs">
+                    Product Photo &amp; AI Studio Variations
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#00668a] text-white text-xs font-bold shadow-[0_2px_0_#004965] cursor-pointer hover:brightness-105">
+                    <Icon name="upload" size={14} />
+                    <span>{isUploadingPhoto ? "Creating Studio Shots..." : "Upload Photo"}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handlePhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {photoOptions.length > 0 ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {photoOptions.map((opt) => {
+                      const selected = imageUrl === opt.image_url;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setImageUrl(opt.image_url)}
+                          title={opt.caption || opt.label}
+                          className={`rounded-xl p-1.5 text-left border-2 transition-all cursor-pointer bg-white ${selected
+                            ? "border-[#00668a] shadow-[0_3px_0_#004965]"
+                            : "border-surface-container hover:border-primary/50"
+                            }`}
+                        >
+                          <div className="aspect-square w-full rounded-lg overflow-hidden bg-surface-container-low mb-1">
+                            <img
+                              src={opt.image_url}
+                              alt={opt.label}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <span className="block text-[10px] font-bold text-on-surface truncate">
+                            {opt.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-on-surface-variant">
+                    Upload a JPEG, PNG, or WEBP photo to preview the original + 3 AI studio backdrops.
+                  </p>
+                )}
               </div>
 
               <div>
@@ -339,7 +568,7 @@ export default function AdminProductsPage() {
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-on-surface" title="Used by the Bargain Bot, hidden from customers">
+                  <label className="font-bold text-on-surface" title={floorRationale || "Used by the Bargain Bot, hidden from customers"}>
                     Min Floor (₹)
                   </label>
                   <input
@@ -362,7 +591,7 @@ export default function AdminProductsPage() {
                 </div>
               </div>
               <p className="text-[11px] text-outline">
-                Note: Min Floor &amp; Max Price are used by the Bargain Bot and hidden from customers.
+                {floorRationale || "Note: Min Floor & Max Price are used by the Bargain Bot and hidden from customers."}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">

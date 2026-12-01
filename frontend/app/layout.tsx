@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Quicksand, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
 import SkyBotSheet from "@/components/SkyBotSheet";
+import SplashLogo from "@/components/SplashLogo";
 import { SkyBotProvider } from "@/context/SkyBotContext";
 
 const quicksand = Quicksand({
@@ -20,6 +21,12 @@ const nunitoSans = Nunito_Sans({
   variable: "--font-nunito-sans",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://skyb-ecommerce.vercel.app"),
@@ -82,6 +89,9 @@ export default function RootLayout({
       </head>
       <body className="bg-surface font-body-md text-on-surface antialiased relative min-h-screen flex flex-col">
         <SkyBotProvider>
+          {/* 2.2s Cart-to-Cloud Intro Splash (once per session) */}
+          <SplashLogo />
+
           {/* Unified responsive Header on every page */}
           <Navbar />
 
