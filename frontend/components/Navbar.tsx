@@ -17,6 +17,7 @@ import {
   CATEGORY_PRICE_COUNTS,
 } from "@/config/navigation";
 import { api, getToken, getCurrentStoredUser, removeToken } from "@/lib/api";
+import { detectLiveAddress, getStoredLiveAddress } from "@/lib/location";
 
 export default function Navbar() {
   const router = useRouter();
@@ -38,11 +39,13 @@ export default function Navbar() {
   const [cartSubtotal, setCartSubtotal] = useState<number>(0);
   const [wishlistCount, setWishlistCount] = useState<number>(0);
 
-  // Pincode state (client-side only, 6 digits)
+  // Pincode & live location state (client-side only, 6 digits)
   const [pincode, setPincode] = useState("");
+  const [liveCity, setLiveCity] = useState("");
   const [isPincodeModalOpen, setIsPincodeModalOpen] = useState(false);
   const [pincodeInput, setPincodeInput] = useState("");
   const [pincodeError, setPincodeError] = useState("");
+  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
@@ -138,17 +141,26 @@ export default function Navbar() {
     window.addEventListener("auth-changed", handleAuthChange);
     window.addEventListener("skyb_auth_change", handleAuthChange);
 
-    // Load saved pincode
-    const savedPin = localStorage.getItem("skyb_pincode");
-    if (savedPin && /^\d{6}$/.test(savedPin)) {
-      setPincode(savedPin);
-    }
+    // Load saved pincode & live address
+    const syncLocation = () => {
+      const savedPin = localStorage.getItem("skyb_pincode");
+      if (savedPin && /^\d{6}$/.test(savedPin)) {
+        setPincode(savedPin);
+      }
+      const live = getStoredLiveAddress();
+      if (live?.city) {
+        setLiveCity(live.city);
+      }
+    };
+    syncLocation();
+    window.addEventListener("skyb-location-updated", syncLocation);
 
     return () => {
       window.removeEventListener("cart-updated", handleCartUpdated);
       window.removeEventListener("wishlist-updated", handleWishlistUpdated);
       window.removeEventListener("auth-changed", handleAuthChange);
       window.removeEventListener("skyb_auth_change", handleAuthChange);
+      window.removeEventListener("skyb-location-updated", syncLocation);
     };
   }, [loadUserData]);
 
@@ -449,7 +461,7 @@ export default function Navbar() {
                   {pincode ? (
                     <>
                       <span className="font-label-sm text-[10px] text-on-surface-variant font-bold">
-                        Deliver to: {pincode}
+                        Deliver to: {pincode}{liveCity ? ` · ${liveCity}` : ""}
                       </span>
                       <span className="font-label-sm text-[10px] text-primary underline">
                         Edit
@@ -962,8 +974,35 @@ export default function Navbar() {
             </div>
 
             <p className="font-body-sm text-body-sm text-on-surface-variant mb-4">
-              Enter your 6-digit PIN code to check shipping rates and availability.
+              Enter your 6-digit PIN code or detect your current location to check shipping rates.
             </p>
+
+            <button
+              type="button"
+              onClick={async () => {
+                setPincodeError("");
+                setIsDetectingLocation(true);
+                try {
+                  const detected = await detectLiveAddress();
+                  if (detected.pincode) {
+                    setPincode(detected.pincode);
+                    setPincodeInput(detected.pincode);
+                  }
+                  if (detected.city) {
+                    setLiveCity(detected.city);
+                  }
+                  setIsPincodeModalOpen(false);
+                } catch (err: any) {
+                  setPincodeError(err?.message || "Could not detect location.");
+                } finally {
+                  setIsDetectingLocation(false);
+                }
+              }}
+              disabled={isDetectingLocation}
+              className="w-full mb-3 py-2.5 px-4 rounded-full bg-[#e6eeff] hover:bg-[#dce7ff] text-[#00668a] font-label-md text-label-md font-bold shadow-[0_2px_0_#bdc8d1] active:translate-y-[1px] active:shadow-none transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              <span>{isDetectingLocation ? "Detecting..." : "📍 Use Current Location"}</span>
+            </button>
 
             <form onSubmit={handleSavePincode} className="space-y-3">
               <input
@@ -986,7 +1025,9 @@ export default function Navbar() {
               )}
 
               <p className="font-label-sm text-[11px] text-primary text-center font-bold">
-                Standard delivery in 3-5 business days
+                {liveCity
+                  ? `Same-Day / Quick delivery available in ${liveCity}`
+                  : "Standard delivery in 3-5 business days"}
               </p>
 
               <div className="pt-2 flex gap-2">
